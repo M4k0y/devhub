@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dev Hub</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0071e3">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dev Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0071e3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230071e3%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2714%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27700%27%3EDH%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#fbfbfd;--card:#fff;--fg:#1d1d1f;--mu:#6e6e73;--ln:#e5e5ea;--ac:#0071e3;--ok:#248a3d;--r:16px}
@@ -89,7 +89,7 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:1
 <script>
 const K='devhub.v1', START='2026-12-01';
 /*VAULT*/const VAULT={"built":"","vaultPath":"","log":[],"next":[],"notes":[]};/*END*/
-/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
+/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: instalable en el móvil como app (iPhone: Compartir → Añadir a pantalla de inicio; Android: Instalar app) y funciona sin conexión."],["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
 const WEEKS=[
 ['1-2','JavaScript básico','Variables, funciones, arrays, objetos → repo aprendiendo-js con 10 ejercicios'],
 ['3','Node.js','Módulos, archivos, argumentos → script que ordena una carpeta'],
@@ -168,8 +168,11 @@ function mas(){
  <div class="card"><div class="row"><button class="bt" id="ex">Exportar copia (.json)</button><button class="bt g" id="im">Importar copia</button><input id="fi" type="file" accept=".json" class="hide"></div>
  <div class="row" style="margin-top:12px"><button class="bt g" id="ie">Importar de la extensión</button><input id="fe" type="file" accept=".json" class="hide"></div>
  <p class="note" id="iem">Mezcla los repos que guardaste desde GitHub con la extensión (no borra nada de lo que ya tienes).</p>
+ <div class="row" style="margin-top:12px"><button class="bt hide" id="inst">Instalar la app en este dispositivo</button></div>
+ <p class="note">En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». En Android: menú de Chrome → «Instalar app».</p>
  <p class="note">Cerebro en Obsidian: carpeta outputs/alvaro-vault → Dev Hub/00 Cerebro Dev.</p></div>`;
  $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='devhub-'+today()+'.json';a.click()};
+ if(dip)$('inst').classList.remove('hide');$('inst').onclick=()=>{if(dip){dip.prompt();dip=null;$('inst').classList.add('hide')}};
  $('ie').onclick=()=>$('fe').click();
  $('fe').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.format!=='devhub-ext-v1')throw 0;
   S.items=S.items||{};S.react=S.react||{};S.ideas=S.ideas||{};S.seen=S.seen||{};let n=0;
@@ -305,6 +308,8 @@ function apr(){
 const V={hoy,ruta,apr,muro,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,apr:1,muro:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
 function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEach(k=>{$(k).classList.toggle('hide',k!=cur);if(k==cur)V[k]()});document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==cur))}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('inst');if(b)b.classList.remove('hide')});
 load();render();
 </script>
 </html>

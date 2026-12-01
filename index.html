@@ -480,7 +480,7 @@ const BIB={A:[["fl", "🎹 FL Studio", "Producción en FL Studio 2026: del prime
 let bf={a:'all',st:'all',q:''};
 function bs(){S.bib=S.bib||{seen:{},fav:{},note:{}};return S.bib}
 function bcard(v){const b=bs(),[id,a,n,t,au,d]=v,ar=BIB.A.find(x=>x[0]==a);
- return `<div class="vid"><button class="th" data-play="${id}" aria-label="Reproducir ${esc(t)}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="pl">▶</span></button><div class="in"><span class="tag">${esc(ar[1])}</span> <span class="tag">${n}</span><b style="margin-top:6px">${esc(t)}</b><span class="lbl">${esc(au)}</span><p class="lbl" style="margin:6px 0">${esc(d)}</p>
+ return `<div class="vid"><button class="th" data-play="${id}" aria-label="Reproducir ${esc(t)}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="pl">▶</span></button><div class="in"><span class="tag">${esc(ar[1])}</span> <span class="tag">${n}</span><b style="margin-top:6px">${esc(d)}</b><span class="lbl" style="display:block;margin:4px 0;font-size:11px;opacity:.8">Título original: ${esc(t.length>70?t.slice(0,70)+"…":t)} · ${esc(au)}</span>
  <div class="row" style="gap:6px"><label class="lbl" style="flex:none"><input type="checkbox" data-bseen="${id}" ${b.seen[id]?'checked':''}> visto</label><button class="bt g" style="flex:none;padding:3px 10px" data-bfav="${id}">${b.fav[id]?'★ favorito':'☆ favorito'}</button></div>
  <textarea data-bnote="${id}" placeholder="Mis apuntes de este vídeo…" style="margin-top:8px;min-height:56px">${esc(b.note[id]||'')}</textarea></div></div>`}
 function bib(){

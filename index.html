@@ -332,6 +332,9 @@ async function fetchTop(k){
  if(!r.ok)throw new Error(r.status==403?'Límite de la API de GitHub alcanzado (60 consultas/hora sin token). Prueba en un rato.':'GitHub respondió '+r.status);
  const j=await r.json();const d=j.items.filter(i=>!BAD.test(i.full_name+' '+(i.description||''))).map(i=>({n:i.full_name,d:i.description||'',s:i.stargazers_count,l:i.language||'',u:i.html_url,k}));
  S.cache[k]={t:Date.now(),d};save();return d}
+async function trMuro(){S.tr=S.tr||{};
+ for(const p of document.querySelectorAll('.mtr')){const n=p.dataset.tr;if(S.tr[n])continue;const o=p.getAttribute('title')||'';if(!o)continue;
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q='+encodeURIComponent(o.slice(0,300)));const j=await r.json();const t=j[0].map(x=>x[0]).join('');if(t){S.tr[n]=t;p.textContent=t.slice(0,200);save()}}catch(e){break}}}
 function muro(){
  const R=S.react||{};const cnt=k=>Object.entries(R).filter(([n,v])=>v=='like'&&(S.seen||{})[n]==k).length;
  $('muro').innerHTML=`<h1>Muro de GitHub</h1><p class="sub">Repos y skills relacionados con lo que haces. Reacciona y el muro aprende qué te interesa.</p>
@@ -343,11 +346,12 @@ function muro(){
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{mf=b.dataset.f;render()});
  const draw=list=>{S.seen=S.seen||{};list.forEach(i=>S.seen[i.n]=i.k);S.items=S.items||{};list.forEach(i=>S.items[i.n]=i);save();
   let all=mf=='todos'?list.filter(i=>R[i.n]!='no'):Object.values(S.items).filter(i=>R[i.n]==mf);
-  $('mw').innerHTML=all.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">`+all.map(i=>`<div class="card"><b><a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.n)}</a></b><p class="lbl" style="margin:4px 0 8px">${esc(i.d).slice(0,180)}</p><div class="row" style="margin-bottom:8px"><span class="tag">★ ${i.s.toLocaleString('es')}</span>${i.l?`<span class="tag">${esc(i.l)}</span>`:''}</div>
+  $('mw').innerHTML=all.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">`+all.map(i=>`<div class="card"><b><a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.n)}</a></b><p class="lbl mtr" data-tr="${esc(i.n)}" title="${esc(i.d)}" style="margin:4px 0 8px">${esc((S.tr||{})[i.n]||i.d).slice(0,200)}</p><div class="row" style="margin-bottom:8px"><span class="tag">★ ${i.s.toLocaleString('es')}</span>${i.l?`<span class="tag">${esc(i.l)}</span>`:''}</div>
   ${i.k=='skills'?`<div class="note" style="margin:0 0 8px">Instalar (tras revisarlo): <code>npx skills add ${esc(i.n)} -g -y</code></div>`:''}
   <div class="rp">${[['like','♥ Me gusta'],['idea','💡 Idea'],['have','✔ Ya lo tengo'],['no','✕ No']].map(r=>`<button class="${R[i.n]==r[0]?'on':''}" data-r="${esc(i.n)}" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>
   ${R[i.n]=='idea'?`<textarea data-ia="${esc(i.n)}" placeholder="¿Qué podrías construir con esto?" style="margin-top:8px;min-height:60px">${esc((S.ideas||{})[i.n]||'')}</textarea>`:''}</div>`).join('')+'</div>':'<span class="lbl">Nada aquí todavía.</span>';
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>react(b.dataset.r,b.dataset.v));
+  trMuro();
   document.querySelectorAll('[data-ia]').forEach(t=>t.onchange=()=>{S.ideas=S.ideas||{};S.ideas[t.dataset.ia]=t.value;save()})};
  if(mf!='todos'){draw([]);return}
  fetchTop(mt).then(draw).catch(e=>{$('mw').innerHTML=`<div class="card"><b>No se pudo cargar</b><p class="lbl">${esc(e.message==='Failed to fetch'?'Sin conexión o bloqueado por el navegador.':e.message)}</p></div>`})}

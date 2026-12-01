@@ -6,8 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dev Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0071e3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230071e3%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2714%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27700%27%3EDH%3C/text%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:#fbfbfd;--card:#fff;--fg:#1d1d1f;--mu:#6e6e73;--ln:#e5e5ea;--ac:#0071e3;--ok:#248a3d;--r:16px}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--mu:#98989d;--ln:#2c2c2e;--ac:#2997ff;--ok:#30d158}}
+:root{color-scheme:light dark;--bg:#ffffff;--card:#f6f8fa;--fg:#1f2328;--mu:#59636e;--ln:#d1d9e0;--ac:#0969da;--ok:#1a7f37;--r:6px;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--h3:#2da44e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mu:#8b949e;--ln:#30363d;--ac:#4493f8;--ok:#3fb950;--h3:#26a641}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
@@ -72,6 +72,36 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:1
  .tab{text-align:left;border-radius:10px;padding:8px 12px;font-size:14px}
  main{width:100%;max-width:960px;padding:36px 32px 80px}
 }
+
+/* ===== Tema GitHub + código ===== */
+body{font:15px/1.5 -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+h1{font:600 26px/1.25 var(--mono);letter-spacing:-.3px;padding-bottom:10px;border-bottom:1px solid var(--ln);margin-bottom:8px}
+h1::before{content:"> ";color:var(--ok)}
+header{background:var(--card)}
+.bar b{font-family:var(--mono);font-size:16px}
+.bar b::before{content:"</> ";color:var(--ok)}
+.tab{border-radius:6px;font-size:14px;color:var(--fg)}
+.tab.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--fg);font-weight:600;box-shadow:inset 3px 0 0 var(--ac)}
+@media(min-width:900px){.grp{font-family:var(--mono)}}
+.card,.item,.vid{background:var(--card);border-radius:var(--r);box-shadow:none}
+.card:hover,.vid:hover{border-color:var(--mu)}
+.big{font-family:var(--mono);font-weight:600;letter-spacing:-1.5px}
+.bt{background:#1f883d;border:1px solid rgba(31,35,40,.15);border-radius:6px;font-weight:500;padding:6px 14px;color:#fff}
+.bt.g{background:var(--card);color:var(--fg);border-color:var(--ln)}
+.tag,.chip,.rp button{font-size:12px}
+.chip.on,.rp button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+input[type=text],input[type=number],input[type=date],textarea,select{background:var(--bg);border-radius:6px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:var(--ac)}
+code{font-family:var(--mono);background:color-mix(in srgb,var(--mu) 18%,transparent);border:0;border-radius:6px;padding:.2em .4em;font-size:85%}
+pre{background:#0d1117;color:#e6edf3;border:1px solid var(--ln);border-radius:6px;position:relative}
+pre::before{content:"● ● ●";position:absolute;top:6px;right:10px;font-size:9px;letter-spacing:3px;color:#484f58}
+.sec{font-family:var(--mono);font-size:12px;letter-spacing:.5px;text-transform:none;color:var(--mu)}
+.sec::before{content:"// "}
+.heat i{border-radius:2px;background:color-mix(in srgb,var(--mu) 22%,transparent)}
+.heat i.on{background:var(--h3)}
+.warn{border-left:3px solid #d29922;background:color-mix(in srgb,#d29922 10%,transparent);border-radius:0 6px 6px 0}
+.vid .pl{border-radius:6px;background:rgba(13,17,23,.8)}
+a:hover{text-decoration:underline}
 .hide{display:none}
 @media(max-width:560px){h1{font-size:26px}}
 </style>

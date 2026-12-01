@@ -545,6 +545,6 @@ function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEa
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('inst');if(b)b.classList.remove('hide')});
-load();sendCola();render();
+load();(()=>{const R=S.react||{};Object.keys(R).forEach(n=>{if(R[n]=='like'||R[n]=='idea'){const i=(S.items||{})[n]||{};S.cola=S.cola||[];if(!S.cola.some(c=>c.id=='muro:'+n))S.cola.push({id:'muro:'+n,tipo:R[n]=='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro',estado:'nueva',fecha:new Date().toISOString().slice(0,10)})}});save()})();sendCola();render();
 </script>
 </html>

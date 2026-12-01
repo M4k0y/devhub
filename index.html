@@ -89,18 +89,70 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:1
 <script>
 const K='devhub.v1', START='2026-12-01';
 /*VAULT*/const VAULT={"built":"","vaultPath":"","log":[],"next":[],"notes":[]};/*END*/
-/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: instalable en el móvil como app (iPhone: Compartir → Añadir a pantalla de inicio; Android: Instalar app) y funciona sin conexión."],["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
-const WEEKS=[
-['1-2','JavaScript básico','Variables, funciones, arrays, objetos → repo aprendiendo-js con 10 ejercicios'],
-['3','Node.js','Módulos, archivos, argumentos → script que ordena una carpeta'],
-['4','Git a fondo','Ramas, PRs, issues → un PR propio'],
-['5','API REST de GitHub','fetch sin token → CLI que muestra repos y estrellas'],
-['6','CLI publicada','README, licencia MIT → gh-resumen'],
-['7-8','GitHub Actions','Workflows YAML → Action que revisa enlaces rotos'],
-['9','Tests básicos','node:test para mis herramientas'],
-['10','Mini web con la API','Panel de repos en GitHub Pages'],
-['11','Pulir y documentar','README con capturas y demo'],
-['12','Ofrecerlo','Una herramienta + una oferta clara']];
+/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: la Ruta ahora es crear TU propia app desde cero, con 10 módulos, tareas adaptadas a tu proyecto y un quiz de 4 preguntas en cada uno."],["2026-12-01","Nuevo: Quiz del día en Hoy (una pregunta de repaso al día) y acierto medio en la Ruta."],["2026-12-01","Nuevo: instalable en el móvil como app (iPhone: Compartir → Añadir a pantalla de inicio; Android: Instalar app) y funciona sin conexión."],["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
+const MODS=[
+['1','Idea y alcance','Decide qué app quieres crear y define su primera versión mínima',
+ ['Escribe en una frase qué hace {n} y para quién','Lista 3 cosas que {n} SÍ hará y 3 que NO hará en la primera versión','Dibuja en papel la pantalla principal de {n}'],
+ [['¿Qué es un MVP?',['La versión final con todas las funciones','La versión mínima que ya resuelve el problema principal','Un diseño sin código','Un tipo de base de datos'],1,'Un MVP es lo mínimo que ya sirve. Lo demás se añade después, con uso real.'],
+  ['Para tu primera app, ¿qué conviene más?',['Diez funciones a medias','Una sola función bien hecha','Copiar una app enorme','Empezar por el logo'],1,'Una función terminada enseña más que diez empezadas.'],
+  ['¿Qué define mejor el alcance de la primera versión?',['Una lista de lo que sí hace y de lo que no hace','El color de los botones','El número de líneas de código','El nombre del dominio'],0,'Decir qué NO entra es lo que te permite acabar.'],
+  ['¿Cuál es una buena primera pregunta antes de programar?',['¿Qué lenguaje está de moda?','¿Quién la va a usar y qué problema le resuelve?','¿Cuánto puede cobrarse?','¿Qué ordenador tiene más RAM?'],1,'Sin un usuario y un problema claros, el código no tiene dirección.']]],
+['2','HTML: la estructura','Crea la pantalla de tu app con etiquetas HTML',
+ ['Crea index.html con la estructura de {n}','Añade título, descripción y el botón o formulario principal','Ábrelo en el navegador y comprueba que se ve'],
+ [['¿Para qué sirve HTML?',['Dar estilo y colores','Definir la estructura y el contenido de la página','Guardar datos en el servidor','Ejecutar la lógica del programa'],1,'HTML es el esqueleto: títulos, párrafos, botones, formularios.'],
+  ['¿Qué etiqueta es el título principal de una página?',['<title>','<head>','<h1>','<main>'],2,'<h1> es el encabezado principal visible; <title> es el de la pestaña.'],
+  ['¿Qué atributo indica a dónde lleva un enlace?',['src','href','alt','id'],1,'<a href="https://...">: href es la dirección.'],
+  ['¿Qué etiqueta es la correcta para un botón?',['<button>','<click>','<input-button>','<action>'],0,'<button> es accesible y funciona con teclado sin trabajo extra.']]],
+['3','CSS: el diseño','Dale estilo a tu app y haz que se vea bien en el móvil',
+ ['Elige 2 colores y una tipografía para {n}','Maqueta {n} con tarjetas y espacios coherentes','Comprueba {n} con el ancho del móvil (375 px)'],
+ [['¿Para qué sirve CSS?',['Para el aspecto y la disposición de la página','Para guardar datos','Para conectar con GitHub','Para ejecutar tests'],0,'CSS controla colores, tamaños, espacios y disposición.'],
+  ['¿Qué propiedad alinea los elementos en el eje principal de un contenedor flex?',['align-text','justify-content','float','z-index'],1,'justify-content actúa en el eje principal; align-items, en el transversal.'],
+  ['¿Para qué sirve una media query?',['Para cargar imágenes más rápido','Para aplicar estilos según el ancho de pantalla','Para validar formularios','Para comprimir CSS'],1,'@media (max-width: 560px) { ... } adapta el diseño a pantallas pequeñas.'],
+  ['¿Cuál es un selector de clase?',['#tarjeta','tarjeta','.tarjeta','*tarjeta'],2,'.tarjeta selecciona elementos con class="tarjeta"; # es para id.']]],
+['4','JavaScript: la lógica','Programa lo que hace {n}: datos, funciones y decisiones',
+ ['Escribe la función principal de {n}','Pruébala con 3 casos distintos en la consola','Separa los datos de la lógica (arrays y objetos)'],
+ [['¿Qué diferencia hay entre const y let?',['const no se puede reasignar','let no se puede usar en funciones','No hay diferencia','const solo vale para números'],0,'const evita reasignar la variable; let permite cambiarla.'],
+  ['¿Qué devuelve [1,2,3].map(x => x * 2)?',['[1,2,3]','6','[2,4,6]','undefined'],2,'map crea una lista nueva aplicando la función a cada elemento.'],
+  ['¿Qué devuelve typeof 5?',['"integer"','"number"','"digit"','"numeric"'],1,'En JavaScript todos los números son "number".'],
+  ['¿Cuál es la comparación estricta de igualdad?',['=','==','===','=>'],2,'=== compara valor y tipo, sin conversiones sorprendentes.']]],
+['5','Interactividad (DOM y eventos)','Haz que {n} responda a clics y formularios',
+ ['Conecta el botón principal de {n} con su función','Muestra el resultado en pantalla sin recargar','Gestiona un error (campo vacío) con un mensaje claro'],
+ [['¿Qué hace document.getElementById("x")?',['Crea un elemento nuevo','Devuelve el elemento con ese id','Borra el elemento','Cambia su color'],1,'Es la forma directa de localizar un elemento de la página.'],
+  ['¿Cómo reaccionas a un clic en un botón?',['boton.click = "hola"','boton.addEventListener("click", funcion)','boton.on("clic")','boton.run()'],1,'addEventListener registra la función que se ejecutará al hacer clic.'],
+  ['¿Cómo cambias el texto de un elemento?',['elemento.textContent = "Hola"','elemento.text("Hola")','elemento.value("Hola")','elemento.write("Hola")'],0,'textContent cambia el texto sin interpretar HTML.'],
+  ['Al mostrar texto escrito por un usuario, ¿qué es más seguro?',['innerHTML','textContent','outerHTML','document.write'],1,'innerHTML puede ejecutar HTML o scripts maliciosos; textContent lo muestra como texto.']]],
+['6','Guardar datos','Haz que {n} recuerde lo que haces entre sesiones',
+ ['Guarda los datos principales de {n} en localStorage','Recupéralos al abrir la página','Añade un botón de exportar copia (JSON)'],
+ [['¿Qué guarda localStorage?',['Pares clave-valor de texto en el navegador','Una base de datos en la nube','Archivos del ordenador','Contraseñas cifradas'],0,'Guarda texto bajo una clave, solo en ese navegador y en ese dispositivo.'],
+  ['Para guardar un objeto en localStorage, antes hay que...',['JSON.parse','JSON.stringify','Object.save','toNumber'],1,'stringify convierte el objeto en texto JSON.'],
+  ['Si el usuario borra los datos del navegador, ¿qué pasa?',['Se guardan en GitHub','Se pierden','Se restauran solos','Se pasan al móvil'],1,'Por eso conviene ofrecer exportar una copia.'],
+  ['¿Cómo lees un objeto guardado con la clave "datos"?',['JSON.parse(localStorage.getItem("datos"))','localStorage.read("datos")','JSON.get("datos")','localStorage.datos.open()'],0,'getItem devuelve texto; parse lo convierte otra vez en objeto.']]],
+['7','Git y GitHub','Guarda la historia de {n} y súbela a GitHub',
+ ['Inicia el repositorio de {n} y haz tu primer commit','Crea una rama para una mejora y fusiónala','Sube {n} a un repositorio en GitHub'],
+ [['¿Qué hace git commit?',['Sube el código a internet','Guarda una foto de los cambios preparados','Borra el historial','Crea una rama'],1,'Un commit es un punto de la historia al que puedes volver.'],
+  ['¿Qué hace git add?',['Prepara cambios para el siguiente commit','Descarga un repositorio','Fusiona ramas','Crea un fork'],0,'add elige qué cambios entran en el próximo commit.'],
+  ['¿Para qué sirve una rama?',['Para trabajar en un cambio sin tocar main hasta fusionarlo','Para duplicar el repositorio','Para borrar commits','Para publicar la web'],0,'Una rama aísla una mejora; si sale bien, se fusiona.'],
+  ['¿Qué es un pull request?',['Una descarga del código','Una propuesta de cambios que se revisa antes de fusionar','Un error de Git','Un tipo de licencia'],1,'Es la forma de proponer y revisar cambios en GitHub.']]],
+['8','Probar y arreglar fallos','Encuentra y corrige errores de {n}',
+ ['Abre la consola del navegador y revisa si {n} da errores','Reproduce un fallo con pasos exactos y arréglalo','Escribe 2 comprobaciones (tests) de la función principal de {n}'],
+ [['¿Dónde ves los errores de JavaScript en el navegador?',['En la consola de las herramientas de desarrollo','En el menú Archivo','En la barra de direcciones','En los ajustes del sistema'],0,'Clic derecho → Inspeccionar → pestaña Consola.'],
+  ['Ante un error, ¿cuál es el primer paso?',['Reescribir todo','Leer el mensaje y la línea que indica','Reiniciar el ordenador','Borrar la caché siempre'],1,'El mensaje casi siempre indica qué falla y dónde.'],
+  ['¿Qué es reproducir un fallo?',['Copiar el código','Encontrar los pasos exactos que lo provocan','Ignorarlo','Subirlo a GitHub'],1,'Si puedes provocarlo siempre, puedes arreglarlo y comprobar que se fue.'],
+  ['¿Qué es un test?',['Código que comprueba que otro código hace lo esperado','Un manual de usuario','Una copia de seguridad','Un tipo de variable'],0,'Un test automatiza la comprobación y te avisa si algo se rompe.']]],
+['9','Publicar','Pon {n} en internet con GitHub Pages',
+ ['Escribe un README claro para {n} (qué es y cómo se usa)','Revisa que no haya claves ni datos personales en el repo','Activa GitHub Pages y abre el enlace público'],
+ [['¿Qué sirve GitHub Pages?',['Sitios estáticos (HTML, CSS y JS) desde un repositorio','Bases de datos','Correo electrónico','Servidores con Python'],0,'Pages publica archivos estáticos de forma gratuita.'],
+  ['Antes de publicar, ¿qué NO debe estar en el repositorio?',['El README','Claves, contraseñas y datos personales','Imágenes','Comentarios'],1,'Lo que se sube a un repo público lo puede ver cualquiera, también en el historial.'],
+  ['¿Qué archivo suele explicar un proyecto?',['README.md','config.json','index.css','.gitignore'],0,'El README es la portada de tu repositorio.'],
+  ['¿Qué te dice una licencia?',['Qué pueden hacer otros con tu código','Cuánto vale tu app','Quién puede editar tu repo','Qué navegador usar'],0,'Sin licencia, legalmente nadie puede reutilizar tu código.']]],
+['10','Mejorar con feedback','Usa tu app con gente real y planea la versión 2',
+ ['Enseña {n} a 2 personas y anota dónde se atascan','Elige las 3 mejoras que más valor den y descarta el resto','Publica la versión v0.2.0 con una nota de cambios'],
+ [['¿Cuál es el mejor feedback?',['Una opinión rápida de "mola"','Ver a alguien usarla y anotar dónde se atasca','Contar los likes','Preguntar a una IA'],1,'Observar a alguien usando tu app revela problemas que tú no ves.'],
+  ['Tienes una lista de 20 ideas nuevas. ¿Qué haces?',['Las hago todas a la vez','Elijo 1 a 3 que más valor aporten y dejo el resto','Borro la lista','Empiezo una app nueva'],1,'Priorizar es parte de programar bien: valor entre esfuerzo.'],
+  ['¿Qué es una versión como v0.2.0?',['Un punto de la historia con un número','Un tipo de licencia','El nombre de un lenguaje','Un error'],0,'Numerar versiones permite saber qué cambió y volver atrás.'],
+  ['Un cambio rompe algo que funcionaba. ¿Qué haces?',['Entro en pánico','Vuelvo al commit anterior con Git y lo arreglo con calma','Borro el repositorio','Lo dejo roto'],1,'Git guarda la historia precisamente para poder deshacer.']]]];
+const WEEKS=MODS.map(m=>[m[0],m[1],m[2]]);
+const IDEAS_APP=['Cotizador de presupuestos para un negocio','Lista de la compra para 3 con presupuesto','Seguimiento de hábitos y estudio','Gestor de gastos del piso compartido','Organizador de ideas y lanzamientos de música','Tu propia idea'];
 const IDEAS=[
 ['gh-resumen','CLI que resume un repo con la API pública.'],
 ['Comprobador de enlaces','GitHub Action para el README.'],
@@ -125,7 +177,7 @@ function hoy(){
  const done=WEEKS.filter((_,i)=>S.w[i]).length, pub=S.tools.filter(t=>t.s==2).length,
  tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
  let heat='';for(let i=27;i>=0;i--){const d=new Date(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[d.toISOString().slice(0,10)]?'on':''}" title="${d.toISOString().slice(0,10)}"></i>`}
- $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} de la ruta · ${monthDays()} días estudiados este mes. Un día cuenta solo si has estudiado o construido algo.</p>
+ $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p>
  <div class="grid">
  <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos</div></div>
  <div class="card"><div class="big">${done}/${WEEKS.length}</div><div class="lbl">bloques de la ruta</div></div>
@@ -134,15 +186,47 @@ function hoy(){
  <div class="card" style="margin-top:14px"><b>¿Has estudiado o construido algo hoy?</b>
  <div class="row" style="margin-top:10px"><input id="hn" type="text" placeholder="Qué has hecho (una línea)"><button class="bt" id="hb">Marcar el día</button></div>
  <div class="heat">${heat}</div><div class="note">Últimos 28 días. Solo se ve aquí, en tu navegador.</div></div>
+
+ <div class="card" style="margin-top:14px" id="qd"><b>Quiz del día</b>${(()=>{const all=MODS.flatMap((m,mi)=>m[4].map(q=>[mi,q]));const k=Math.abs(Math.floor(new Date(today()).getTime()/864e5))%all.length;const [mi,q]=all[k];window._qd=q;return `<span class="lbl" style="margin-left:8px">Módulo ${MODS[mi][0]} · ${esc(MODS[mi][1])}</span><p style="font-weight:600;margin:8px 0">${esc(q[0])}</p>${q[1].map((o,j)=>`<button class="bt g" style="display:block;width:100%;text-align:left;margin:5px 0" data-qd="${j}">${esc(o)}</button>`).join('')}<div id="qdr" class="lbl" style="margin-top:6px"></div>`})()}</div>
  <div class="card" style="margin-top:14px"><b>Novedades de la app</b>${CHANGELOG.slice(0,8).map(c=>`<div class="log"><span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}</div>
- <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa. Elige una herramienta y ofrécela.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
+ <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa: tu app ya está construida. Enséñasela a alguien y planea la versión 2.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
+ document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const q=window._qd,j=+b.dataset.qd;document.querySelectorAll('[data-qd]').forEach((x,k)=>{x.disabled=true;if(k==q[2])x.style.cssText+=';border-color:var(--ok);color:var(--ok)';else if(k==j)x.style.cssText+=';border-color:#ff453a;color:#ff453a'});$('qdr').textContent=(j==q[2]?'✔ Correcto. ':'✕ No era esa. ')+q[3]});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;try{localStorage['devhub.tab']=cur}catch(e){}render()});
  $('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render()}}
+function pn(){return (S.proj&&S.proj.name)||'tu app'}
+function fill(t){return String(t).replace(/\{n\}/g,pn())}
+let qm=-1,qi=0,qs=0,qa=null;
+function qstat(i){const q=(S.quiz||{})[i];return q?`Mejor: ${q.best}/4 · intentos: ${q.n}`:'Sin hacer'}
+function quizHTML(i){
+ const m=MODS[i],Q=m[4];
+ if(qi>=Q.length){const pct=Math.round(qs/Q.length*100);return `<div class="card" style="margin-top:12px"><b>Resultado: ${qs}/${Q.length} (${pct}%)</b><p class="lbl" style="margin:6px 0 10px">${pct>=75?'Dominas este módulo. Sigue con la parte práctica.':'Repasa la lección de Aprender y vuelve a intentarlo: así se aprende.'}</p><div class="row"><button class="bt" data-qredo="${i}">Repetir</button><button class="bt g" data-qclose="1">Cerrar</button></div></div>`}
+ const q=Q[qi];
+ return `<div class="card" style="margin-top:12px"><span class="lbl">Pregunta ${qi+1} de ${Q.length}</span><p style="font-weight:600;margin:6px 0 10px">${esc(q[0])}</p>${q[1].map((o,k)=>`<button class="bt g" style="display:block;width:100%;text-align:left;margin:6px 0;${qa!==null?(k==q[2]?'border-color:var(--ok);color:var(--ok)':(k==qa?'border-color:#ff453a;color:#ff453a':'')):''}" data-qa="${k}" ${qa!==null?'disabled':''}>${esc(o)}</button>`).join('')}${qa!==null?`<p class="lbl" style="margin:8px 0">${qa==q[2]?'✔ Correcto. ':'✕ No era esa. '}${esc(q[3])}</p><button class="bt" data-qnext="1">${qi+1<Q.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`}
 function ruta(){
- $('ruta').innerHTML=`<h1>Ruta de 12 semanas</h1><p class="sub">Cada bloque termina con algo publicado en GitHub.</p><div class="card">`+
- WEEKS.map((w,i)=>`<label class="wk ${S.w[i]?'done':''}"><input type="checkbox" data-i="${i}" ${S.w[i]?'checked':''}><span class="t"><b>Semana ${w[0]} · ${w[1]}</b><small>${w[2]}</small></span></label>`).join('')+`</div>
- <p class="note">Recursos gratis: <a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp</a> · <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN</a> · <a href="https://javascript.info" target="_blank" rel="noopener">javascript.info</a> · <a href="https://docs.github.com" target="_blank" rel="noopener">docs.github.com</a></p>`;
- document.querySelectorAll('#ruta input').forEach(x=>x.onchange=()=>{S.w[x.dataset.i]=x.checked;save();render()})}
+ S.proj=S.proj||{};S.tasks=S.tasks||{};S.quiz=S.quiz||{};
+ const P=S.proj,done=MODS.filter((_,i)=>S.w[i]).length;
+ const qs_=Object.values(S.quiz),avg=qs_.length?Math.round(qs_.reduce((a,b)=>a+b.best,0)/qs_.length/4*100):null;
+ $('ruta').innerHTML=`<h1>Tu ruta: crea tu propia app</h1><p class="sub">Eliges qué quieres construir y avanzas módulo a módulo: tareas para tu app y un quiz al final de cada uno. ${done}/${MODS.length} módulos${avg!==null?' · acierto medio '+avg+'%':''}.</p>
+ <div class="card"><b>1 · Define tu app</b><p class="lbl" style="margin:4px 0 10px">Una idea pequeña que de verdad quieras usar. Puedes cambiarla luego.</p>
+  <div class="chips">${IDEAS_APP.map((x,i)=>`<button class="chip" data-idea="${i}">${esc(x)}</button>`).join('')}</div>
+  <div class="row"><input id="pn" type="text" placeholder="Nombre de tu app" value="${esc(P.name||'')}"><input id="pf" type="text" placeholder="Su función principal (una sola)" value="${esc(P.fn||'')}"></div>
+  <div class="row" style="margin-top:8px"><input id="pw" type="text" placeholder="¿Para quién es? (tú, tu casa, un negocio...)" value="${esc(P.who||'')}"><input id="pi" type="text" placeholder="¿Qué problema resuelve?" value="${esc(P.pr||'')}"></div></div>
+ <div class="sec">2 · Módulos</div>
+ <div class="grid" style="grid-template-columns:1fr">${MODS.map((m,i)=>{const T=S.tasks[i]||[];const d=m[3].filter((_,k)=>T[k]).length;return `<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>Módulo ${m[0]} · ${esc(m[1])}</b><div class="lbl">${esc(fill(m[2]))}</div></div><span class="tag" style="flex:none">${S.w[i]?'✔ hecho':d+'/'+m[3].length}</span></div>
+  ${m[3].map((t,k)=>`<label class="wk ${T[k]?'done':''}" style="padding:8px 0"><input type="checkbox" data-t="${i}:${k}" ${T[k]?'checked':''}><span class="t">${esc(fill(t))}</span></label>`).join('')}
+  <div class="row" style="margin-top:8px"><button class="bt" data-quiz="${i}">Quiz del módulo</button><button class="bt g" data-learn="1">Ver lecciones</button><span class="lbl" style="flex:1 1 100%">${qstat(i)}</span></div>
+  ${qm==i?quizHTML(i):''}</div>`}).join('')}</div>
+ <p class="note">El módulo se marca como hecho al completar sus tres tareas. El quiz no bloquea nada: sirve para saber qué repasar.</p>`;
+ const sv=()=>{P.name=$('pn').value.trim();P.fn=$('pf').value.trim();P.who=$('pw').value.trim();P.pr=$('pi').value.trim();save()};
+ ['pn','pf','pw','pi'].forEach(id=>$(id).onchange=()=>{sv();render()});
+ document.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const x=IDEAS_APP[b.dataset.idea];if(b.dataset.idea<IDEAS_APP.length-1){$('pn').value=x.split(' para ')[0].split(' de ')[0].replace(/^Lista$/,'Lista de la compra');$('pf').value=x}sv();render()});
+ document.querySelectorAll('[data-t]').forEach(x=>x.onchange=()=>{const[i,k]=x.dataset.t.split(':').map(Number);S.tasks[i]=S.tasks[i]||[];S.tasks[i][k]=x.checked;S.w[i]=MODS[i][3].every((_,j)=>S.tasks[i][j])?1:0;if(S.w[i]){S.ex[today()]=S.ex[today()]||0}save();render()});
+ document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>{qm=+b.dataset.quiz;qi=0;qs=0;qa=null;render()});
+ document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>{cur='apr';try{localStorage['devhub.tab']=cur}catch(e){}render()});
+ document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{if(qa!==null)return;qa=+b.dataset.qa;if(qa==MODS[qm][4][qi][2])qs++;render()});
+ document.querySelectorAll('[data-qnext]').forEach(b=>b.onclick=()=>{qi++;qa=null;if(qi>=MODS[qm][4].length){const o=S.quiz[qm]||{best:0,n:0};o.n++;o.best=Math.max(o.best,qs);o.last=qs;S.quiz[qm]=o;save()}render()});
+ document.querySelectorAll('[data-qredo]').forEach(b=>b.onclick=()=>{qi=0;qs=0;qa=null;render()});
+ document.querySelectorAll('[data-qclose]').forEach(b=>b.onclick=()=>{qm=-1;render()})}
 function herr(){
  $('herr').innerHTML=`<h1>Herramientas</h1><p class="sub">Empieza por la más fácil. Pasa cada una de Idea a Construyendo a Publicada.</p>
  <div class="card" style="margin-bottom:14px"><div class="row"><input id="tn" type="text" placeholder="Nombre de la herramienta"><input id="td" type="text" placeholder="Qué problema resuelve"><button class="bt" id="tb">Añadir</button></div></div>

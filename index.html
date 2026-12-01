@@ -47,19 +47,49 @@ a{color:var(--ac);text-decoration:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chip{border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .rp{display:flex;gap:6px;flex-wrap:wrap}.rp button{border:1px solid var(--ln);background:none;color:var(--fg);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}.rp button.on{background:var(--fg);color:var(--bg)}
 code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:13px}.warn{border-left:3px solid #ff9f0a;padding:8px 12px;color:var(--mu);font-size:14px;margin-bottom:14px}
+
+.grp{display:none}
+.tab{transition:background .15s,color .15s,transform .1s}.tab:hover:not(.on){background:var(--ln);color:var(--fg)}.tab:active{transform:scale(.97)}
+.bt{transition:filter .15s,transform .1s}.bt:hover{filter:brightness(1.1)}.bt:active{transform:scale(.97)}
+.chip,.rp button{transition:background .15s,border-color .15s}.chip:hover{border-color:var(--ac)}
+.card{transition:box-shadow .2s,border-color .2s}.card:hover{border-color:color-mix(in srgb,var(--ac) 40%,var(--ln))}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sec{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu);margin:26px 0 10px}
+pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+.vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.vid{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+.vid .th{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer;display:block;width:100%;border:0;padding:0}
+.vid img,.vid iframe{width:100%;height:100%;border:0;display:block;object-fit:cover}
+.vid .pl{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;padding-left:4px}
+.vid .in{padding:12px}.vid .in b{display:block;font-size:14px;line-height:1.35}
+.nxt{display:flex;gap:12px;align-items:center}.nxt img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:232px 1fr}
+ header{position:sticky;top:0;height:100vh;align-self:start;border-right:1px solid var(--ln);border-bottom:0;background:var(--card);overflow-y:auto}
+ .bar{flex-direction:column;align-items:stretch;height:auto;max-width:none;padding:20px 12px;overflow:visible;gap:2px}
+ .bar b{margin:0 10px 8px;font-size:20px}
+ .grp{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu);margin:16px 10px 4px}
+ .tab{text-align:left;border-radius:10px;padding:8px 12px;font-size:14px}
+ main{width:100%;max-width:960px;padding:36px 32px 80px}
+}
 .hide{display:none}
 @media(max-width:560px){h1{font-size:26px}}
 </style>
 <header><div class="bar"><b>Dev Hub</b>
-<button class="tab" data-v="hoy">Hoy</button><button class="tab" data-v="ruta">Ruta</button><button class="tab" data-v="muro">Muro</button><button class="tab" data-v="cer">Cerebro</button><button class="tab" data-v="asi">Asistente</button><button class="tab" data-v="ins">Insignias</button><button class="tab" data-v="herr">Herramientas</button><button class="tab" data-v="log">Diario</button><button class="tab" data-v="ing">Ingresos</button><button class="tab" data-v="mas">Datos</button></div></header>
+<div class="grp">Aprender</div>
+<button class="tab" data-v="hoy">🏠 Hoy</button><button class="tab" data-v="ruta">🗺 Ruta</button><button class="tab" data-v="apr">🎓 Aprender</button>
+<div class="grp">Descubrir</div>
+<button class="tab" data-v="muro">🧭 Muro</button><button class="tab" data-v="ins">🏅 Insignias</button><button class="tab" data-v="cer">🧠 Cerebro</button><button class="tab" data-v="asi">💬 Asistente</button>
+<div class="grp">Mis cosas</div>
+<button class="tab" data-v="herr">🛠 Herramientas</button><button class="tab" data-v="log">📓 Diario</button><button class="tab" data-v="ing">💶 Ingresos</button><button class="tab" data-v="mas">💾 Datos</button></div></header>
 <main>
 <div id="ns" class="warn hide">Este navegador bloquea el guardado: lo que apuntes se perderá al cerrar. Abre el archivo en Safari o Chrome normales, o usa Datos → Exportar.</div>
-<section id="hoy"></section><section id="ruta" class="hide"></section><section id="muro" class="hide"></section><section id="cer" class="hide"></section><section id="asi" class="hide"></section><section id="ins" class="hide"></section><section id="herr" class="hide"></section><section id="log" class="hide"></section><section id="ing" class="hide"></section><section id="mas" class="hide"></section>
+<section id="hoy"></section><section id="ruta" class="hide"></section><section id="apr" class="hide"></section><section id="muro" class="hide"></section><section id="cer" class="hide"></section><section id="asi" class="hide"></section><section id="ins" class="hide"></section><section id="herr" class="hide"></section><section id="log" class="hide"></section><section id="ing" class="hide"></section><section id="mas" class="hide"></section>
 </main>
 <script>
 const K='devhub.v1', START='2026-12-01';
 /*VAULT*/const VAULT={"built":"","vaultPath":"","log":[],"next":[],"notes":[]};/*END*/
-/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
+/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
 const WEEKS=[
 ['1-2','JavaScript básico','Variables, funciones, arrays, objetos → repo aprendiendo-js con 10 ejercicios'],
 ['3','Node.js','Módulos, archivos, argumentos → script que ordena una carpeta'],
@@ -105,7 +135,8 @@ function hoy(){
  <div class="row" style="margin-top:10px"><input id="hn" type="text" placeholder="Qué has hecho (una línea)"><button class="bt" id="hb">Marcar el día</button></div>
  <div class="heat">${heat}</div><div class="note">Últimos 28 días. Solo se ve aquí, en tu navegador.</div></div>
  <div class="card" style="margin-top:14px"><b>Novedades de la app</b>${CHANGELOG.slice(0,8).map(c=>`<div class="log"><span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}</div>
- <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa. Elige una herramienta y ofrécela.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p></div>`;
+ <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa. Elige una herramienta y ofrécela.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;try{localStorage['devhub.tab']=cur}catch(e){}render()});
  $('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render()}}
 function ruta(){
  $('ruta').innerHTML=`<h1>Ruta de 12 semanas</h1><p class="sub">Cada bloque termina con algo publicado en GitHub.</p><div class="card">`+
@@ -221,7 +252,57 @@ function asi(){
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go(Q[b.dataset.q][1]));
  $('ab').onclick=()=>{const q=$('aq').value.trim();if(q)go(q);else $('aq').focus()};
  $('ac').onclick=()=>{navigator.clipboard.writeText(aiPrompt($('aq').value.trim())).then(()=>{$('ac').textContent='Copiado'}).catch(()=>{window.prompt('Copia el texto:',aiPrompt($('aq').value.trim()))})}}
-const V={hoy,ruta,muro,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,muro:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
+
+const TUT={
+ js:{n:'JavaScript',i:'El lenguaje de la web y de Node.js. Empieza por aquí.',
+  l:[['Variables y tipos',"const nombre = 'Álvaro';\nlet edad = 18;\nconsole.log(nombre, edad, typeof edad);",'const no se reasigna; let sí. typeof dice el tipo.'],
+     ['Funciones',"function precio(base, iva = 0.21) {\n  return base * (1 + iva);\n}\nconst doble = (x) => x * 2;\nconsole.log(precio(100), doble(4));",'Declaración clásica y función flecha.'],
+     ['Arrays: map y filter',"const n = [1, 2, 3, 4, 5];\nconst pares = n.filter((x) => x % 2 === 0);\nconst cuadrados = n.map((x) => x * x);\nconsole.log(pares, cuadrados);",'Transformar listas sin bucles a mano.'],
+     ['Objetos',"const repo = { nombre: 'gh-resumen', estrellas: 3 };\nconst { nombre } = repo;\nconsole.log(nombre, Object.keys(repo));",'Desestructuración y claves.'],
+     ['fetch y async/await',"async function usuario(login) {\n  const r = await fetch('https://api.github.com/users/' + login);\n  if (!r.ok) throw new Error('HTTP ' + r.status);\n  return r.json();\n}\nusuario('M4k0y').then((u) => console.log(u.public_repos));",'Llamar a una API y esperar la respuesta.']],
+  v:['PkZNo7MFNFg']},
+ web:{n:'HTML y CSS',i:'Estructura y estilo de cualquier página.',
+  l:[['Esqueleto HTML',"<!doctype html>\n<html lang=\"es\">\n<meta charset=\"utf-8\">\n<title>Mi página</title>\n<h1>Hola</h1>\n<p>Primer párrafo.</p>",'Un documento mínimo válido.'],
+     ['Centrar con flexbox',"body {\n  min-height: 100vh;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",'La forma moderna de alinear.'],
+     ['Adaptar a móvil',"@media (max-width: 560px) {\n  h1 { font-size: 26px; }\n}",'Media queries: cambiar estilos según el ancho.']],
+  v:['a_iQb1lnAEQ']},
+ git:{n:'Git y GitHub',i:'Control de versiones: la base de trabajar en equipo.',
+  l:[['Primer repositorio',"git init\ngit add .\ngit commit -m 'Primer commit'",'Guarda una foto del proyecto.'],
+     ['Rama, cambio y fusión',"git switch -c mejora\n# ...editas archivos...\ngit add -A && git commit -m 'Mejora X'\ngit switch main\ngit merge mejora",'Una rama por mejora.'],
+     ['Subir a GitHub',"git remote add origin https://github.com/USUARIO/REPO.git\ngit push -u origin main",'Con gh: gh repo create --public --source . --push'],
+     ['Pull request',"git switch -c arreglo\ngit push -u origin arreglo\ngh pr create --fill",'Propones un cambio; se revisa y se fusiona.']],
+  v:['RGOj5yH7evk','h1T61EPwRDw']},
+ node:{n:'Node.js',i:'JavaScript fuera del navegador: scripts, CLIs y servidores.',
+  l:[['Ejecutar un script',"console.log('Hola desde Node', process.version);\n// node hola.js",'Node ejecuta archivos .js.'],
+     ['Argumentos y archivos',"const fs = require('node:fs');\nconst ruta = process.argv[2];\nconsole.log(fs.readFileSync(ruta, 'utf8').split('\\n').length, 'líneas');\n// node contar.js archivo.txt",'Leer un archivo desde la terminal.'],
+     ['Un test',"const test = require('node:test');\nconst assert = require('node:assert');\ntest('suma', () => {\n  assert.strictEqual(1 + 1, 2);\n});\n// node --test",'Pruebas sin dependencias.']],
+  v:['RLtyhwFtXQA','f2EqECiTBL8']},
+ linux:{n:'Terminal y Linux',i:'Las órdenes que se usan cada día (valen en macOS y Linux).',
+  l:[['Moverte',"pwd\nls -la\ncd ~/Documents\nmkdir pruebas && cd pruebas",'Dónde estás, qué hay y cómo cambiar.'],
+     ['Buscar y filtrar',"grep -rn 'TODO' .\ncat registro.txt | grep error | wc -l",'Tuberías: la salida de uno entra en el siguiente.'],
+     ['Permisos',"chmod +x script.sh\n./script.sh",'Dar permiso de ejecución. Léelo antes de ejecutarlo.']],
+  v:['ZtqBQ68cfJc']},
+ act:{n:'GitHub Actions',i:'Automatizar tests y comprobaciones en cada push.',
+  l:[['Workflow mínimo',"# .github/workflows/ci.yml\nname: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm test",'Ejecuta npm test en cada push.']],
+  v:['R8_veQiYBjI']}};
+const VID={PkZNo7MFNFg:['Learn JavaScript - Full Course for Beginners','freeCodeCamp.org'],a_iQb1lnAEQ:['Learn HTML & CSS – Full Course for Beginners','freeCodeCamp.org'],RGOj5yH7evk:['Git and GitHub for Beginners - Crash Course','freeCodeCamp.org'],h1T61EPwRDw:['Git & GitHub Crash Course for Absolute Beginners (30 min)','Frontend to Backend with Rohan'],RLtyhwFtXQA:['Learn Node.js - Full Tutorial for Beginners','freeCodeCamp.org'],f2EqECiTBL8:['Node.js Full Course for Beginners (7 h)','Dave Gray'],ZtqBQ68cfJc:['The 50 Most Popular Linux & Terminal Commands','freeCodeCamp.org'],R8_veQiYBjI:['GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker','TechWorld with Nana']};
+const BLOCKVID=['PkZNo7MFNFg','RLtyhwFtXQA','RGOj5yH7evk','RLtyhwFtXQA','RLtyhwFtXQA','R8_veQiYBjI','RLtyhwFtXQA','a_iQb1lnAEQ','a_iQb1lnAEQ','RGOj5yH7evk'];
+let ta='js';
+function vidCard(id){const v=VID[id]||['Vídeo','YouTube'];
+ return `<div class="vid"><button class="th" data-play="${id}" aria-label="Reproducir ${esc(v[0])}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="pl">▶</span></button><div class="in"><b>${esc(v[0])}</b><span class="lbl">${esc(v[1])}</span><div style="margin-top:8px"><a class="bt g" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Abrir en YouTube</a></div></div></div>`}
+function apr(){
+ const t=TUT[ta];
+ $('apr').innerHTML=`<h1>Aprender</h1><p class="sub">Mini lecciones con código para copiar y vídeos de cursos gratuitos. Los vídeos se cargan solo cuando pulsas ▶.</p>
+ <div class="chips">${Object.keys(TUT).map(k=>`<button class="chip ${k==ta?'on':''}" data-ta="${k}">${TUT[k].n}</button>`).join('')}</div>
+ <div class="card"><b>${t.n}</b><p class="lbl" style="margin:4px 0 0">${t.i}</p></div>
+ <div class="sec">Lecciones</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${t.l.map((l,i)=>`<div class="card"><b>${esc(l[0])}</b><p class="lbl" style="margin:4px 0">${esc(l[2])}</p><pre><code>${esc(l[1])}</code></pre><button class="bt g" data-cp="${i}">Copiar</button></div>`).join('')}</div>
+ <div class="sec">Vídeos</div><div class="vids">${t.v.map(vidCard).join('')}</div>
+ <p class="note">Vídeos de terceros: elige el que te encaje y comprueba la fecha, porque algunos cursos se quedan antiguos.</p>`;
+ document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{ta=b.dataset.ta;render()});
+ document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const c=t.l[b.dataset.cp][1];navigator.clipboard.writeText(c).then(()=>{b.textContent='Copiado ✓';setTimeout(()=>{b.textContent='Copiar'},1500)}).catch(()=>window.prompt('Copia el código:',c))});
+ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const id=b.dataset.play;b.outerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`})}
+const V={hoy,ruta,apr,muro,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,apr:1,muro:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
 function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEach(k=>{$(k).classList.toggle('hide',k!=cur);if(k==cur)V[k]()});document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==cur))}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});
 load();render();

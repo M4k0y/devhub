@@ -6,7 +6,7 @@ node -e "
 const h=require('fs').readFileSync('index.html','utf8');
 const m=h.match(/<script>([\s\S]*)<\/script>/)[1];
 new Function(m.replace(/load\(\);render\(\);\s*\$/,''));
-const need=['hoy','ruta','apr','muro','tal','cer','asi','ins','herr','log','ing','mas'];
+const need=['hoy','ruta','apr','bib','muro','tal','cer','asi','ins','herr','log','ing','mas'];
 for(const k of need){if(!h.includes('data-v=\"'+k+'\"'))throw new Error('falta pestaña '+k)}
 if(!/\/\*CHANGELOG\*\/.*\/\*END\*\//s.test(h))throw new Error('falta marcador CHANGELOG');
 if(!/\/\*VAULT\*\/.*\/\*END\*\//s.test(h))throw new Error('falta marcador VAULT');

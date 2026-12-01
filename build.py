@@ -17,7 +17,10 @@ for l in lines_of(DH / 'Mejoras.md'):
     if on and re.match(r'\d+\. ', l): nxt.append(re.sub(r'\*\*|\*', '', re.sub(r'^\d+\.\s*', '', l)).strip())
 notes = [['Cerebro Dev', 'Dev Hub/00 Cerebro Dev.md'], ['Mejoras', 'Dev Hub/Mejoras.md'], ['Log diario', 'Dev Hub/Log diario.md'],
          ['Ruta 12 semanas', 'Dev Hub/Aprendizaje/Ruta 12 semanas.md'], ['Estudio GitHub', 'Dev Hub/Estudio GitHub y insignias.md'], ['Inicio', '00 Inicio.md']]
-data = {'built': datetime.date.today().isoformat(), 'vaultPath': str(VAULT), 'log': log, 'next': nxt[:8], 'notes': notes}
+T = VAULT / 'Taller'
+apr = [re.sub(r'^- ', '', l).strip() for l in lines_of(T / 'Cerebro' / 'Aprendizajes.md') if l.startswith('- 20')][-4:][::-1]
+back = [re.sub(r'\*\*|\*', '', re.sub(r'^\d+\.\s*', '', l)).strip()[:110] for l in lines_of(T / 'Backlog.md') if re.match(r'\d+\. ', l)][:5]
+data = {'taller': {'aprendizajes': apr, 'backlog': back}, 'built': datetime.date.today().isoformat(), 'vaultPath': str(VAULT), 'log': log, 'next': nxt[:8], 'notes': notes}
 
 html = (HERE / 'index.html').read_text(encoding='utf-8')
 new, n = re.subn(r'/\*VAULT\*/.*?/\*END\*/', lambda m: '/*VAULT*/const VAULT=' + json.dumps(data, ensure_ascii=False) + ';/*END*/', html, count=1, flags=re.S)

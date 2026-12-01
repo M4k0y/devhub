@@ -136,15 +136,15 @@ pre,code{font-family:var(--mono)}
 <div class="grp">Descubrir</div>
 <button class="tab" data-v="muro">🧭 Muro</button><button class="tab" data-v="ins">🏅 Insignias</button><button class="tab" data-v="tal">🧰 Taller</button><button class="tab" data-v="cer">🧠 Cerebro</button><button class="tab" data-v="asi">💬 Asistente</button>
 <div class="grp">Mis cosas</div>
-<button class="tab" data-v="herr">🛠 Herramientas</button><button class="tab" data-v="log">📓 Diario</button><button class="tab" data-v="ing">💶 Ingresos</button><button class="tab" data-v="mas">💾 Datos</button></div></header>
+<button class="tab" data-v="dl">⬇️ Descargas</button><button class="tab" data-v="herr">🛠 Herramientas</button><button class="tab" data-v="log">📓 Diario</button><button class="tab" data-v="ing">💶 Ingresos</button><button class="tab" data-v="mas">💾 Datos</button></div></header>
 <main>
 <div id="ns" class="warn hide">Este navegador bloquea el guardado: lo que apuntes se perderá al cerrar. Abre el archivo en Safari o Chrome normales, o usa Datos → Exportar.</div>
-<section id="hoy"></section><section id="ruta" class="hide"></section><section id="apr" class="hide"></section><section id="bib" class="hide"></section><section id="muro" class="hide"></section><section id="tal" class="hide"></section><section id="cer" class="hide"></section><section id="asi" class="hide"></section><section id="ins" class="hide"></section><section id="herr" class="hide"></section><section id="log" class="hide"></section><section id="ing" class="hide"></section><section id="mas" class="hide"></section>
+<section id="hoy"></section><section id="ruta" class="hide"></section><section id="apr" class="hide"></section><section id="bib" class="hide"></section><section id="dl" class="hide"></section><section id="muro" class="hide"></section><section id="tal" class="hide"></section><section id="cer" class="hide"></section><section id="asi" class="hide"></section><section id="ins" class="hide"></section><section id="herr" class="hide"></section><section id="log" class="hide"></section><section id="ing" class="hide"></section><section id="mas" class="hide"></section>
 </main>
 <script>
 const K='devhub.v1', START='2026-12-01';
 /*VAULT*/const VAULT={"built":"","vaultPath":"","log":[],"next":[],"notes":[],"taller":{"aprendizajes":[],"backlog":[]}};/*END*/
-/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestaña Biblioteca con 108 vídeos verificados (FL Studio, mezcla, sound design, web, Git, IA, Obsidian, Linux, vídeo, Fiverr), mi explicación de cada uno, apuntes por tema, visto/favorito/notas y progreso. Y estética terminal estilo GitHub."],["2026-12-01","Nuevo: Aprender → Proyectos con vídeo: 26 vídeos nuevos verificados para crear plugins de audio, scripts de FL Studio, skills y servidores MCP, plugins de Obsidian, extensiones, CLIs, Actions y apps de Mac, con una idea para ti y ayuda de Claude o ChatGPT."],["2026-12-01","Nuevo: pestaña Taller con las herramientas que construye Claude (Dev Hub, gh-resumen, enlaces-rotos) y botón para pedir una herramienta."],["2026-12-01","Nuevo: la Ruta ahora es crear TU propia app desde cero, con 10 módulos, tareas adaptadas a tu proyecto y un quiz de 4 preguntas en cada uno."],["2026-12-01","Nuevo: Quiz del día en Hoy (una pregunta de repaso al día) y acierto medio en la Ruta."],["2026-12-01","Nuevo: instalable en el móvil como app (iPhone: Compartir → Añadir a pantalla de inicio; Android: Instalar app) y funciona sin conexión."],["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
+/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestaña Descargas (gestor tipo torrent con aria2, barra de progreso global y pausa/reanudar; en la app de Mac) y cola de «me gusta» que procesan dos trabajadores dedicados de la Sede."],["2026-12-01","Nuevo: pestaña Biblioteca con 108 vídeos verificados (FL Studio, mezcla, sound design, web, Git, IA, Obsidian, Linux, vídeo, Fiverr), mi explicación de cada uno, apuntes por tema, visto/favorito/notas y progreso. Y estética terminal estilo GitHub."],["2026-12-01","Nuevo: Aprender → Proyectos con vídeo: 26 vídeos nuevos verificados para crear plugins de audio, scripts de FL Studio, skills y servidores MCP, plugins de Obsidian, extensiones, CLIs, Actions y apps de Mac, con una idea para ti y ayuda de Claude o ChatGPT."],["2026-12-01","Nuevo: pestaña Taller con las herramientas que construye Claude (Dev Hub, gh-resumen, enlaces-rotos) y botón para pedir una herramienta."],["2026-12-01","Nuevo: la Ruta ahora es crear TU propia app desde cero, con 10 módulos, tareas adaptadas a tu proyecto y un quiz de 4 preguntas en cada uno."],["2026-12-01","Nuevo: Quiz del día en Hoy (una pregunta de repaso al día) y acierto medio en la Ruta."],["2026-12-01","Nuevo: instalable en el móvil como app (iPhone: Compartir → Añadir a pantalla de inicio; Android: Instalar app) y funciona sin conexión."],["2026-12-01","Nuevo: pestaña Aprender con mini lecciones de código (JavaScript, HTML y CSS, Git, Node, terminal, Actions) y vídeos de YouTube con vista previa."],["2026-12-01","Nuevo: barra lateral tipo app de Mac, con secciones, y botones con efectos."],["2026-12-01","Nuevo: en Hoy, el vídeo recomendado para tu bloque actual."],["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
 const MODS=[
 ['1','Idea y alcance','Decide qué app quieres crear y define su primera versión mínima',
  ['Escribe en una frase qué hace {n} y para quién','Lista 3 cosas que {n} SÍ hará y 3 que NO hará en la primera versión','Dibuja en papel la pantalla principal de {n}'],
@@ -325,7 +325,9 @@ function mas(){
 const TOP={skills:['Skills de agentes','topic:agent-skills'],obsidian:['Obsidian','topic:obsidian-plugin'],actions:['GitHub Actions','topic:github-actions'],cli:['Herramientas CLI','topic:cli topic:javascript'],music:['Música y audio','topic:audio topic:music-production'],web:['Webs y landings','topic:landing-page topic:html']};
 const BAD=/watermark|anti-?attribution|crack|keygen|cheat|bypass|stealer|exploit kit|ransom/i;
 let mt='skills',mf='todos',mmsg='';
-function react(n,v){S.react=S.react||{};S.react[n]=S.react[n]===v?null:v;save();render()}
+function queueLike(o){S.cola=S.cola||[];if(S.cola.some(c=>c.id==o.id))return;S.cola.push(Object.assign({estado:'nueva',fecha:new Date().toISOString().slice(0,10)},o));save();sendCola()}
+function sendCola(){try{window.webkit.messageHandlers.cola.postMessage(JSON.stringify(S.cola||[]))}catch(e){}}
+function react(n,v){S.react=S.react||{};S.react[n]=S.react[n]===v?null:v;if(S.react[n]&&(v=='like'||v=='idea')){const i=(S.items||{})[n]||{};queueLike({id:'muro:'+n,tipo:v=='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro'})}save();render()}
 async function fetchTop(k){
  S.cache=S.cache||{};const c=S.cache[k];if(c&&Date.now()-c.t<36e5)return c.d;
  const r=await fetch('https://api.github.com/search/repositories?q='+encodeURIComponent(TOP[k][1]+' stars:>50')+'&sort=stars&order=desc&per_page=12',{headers:{Accept:'application/vnd.github+json'}});
@@ -506,14 +508,43 @@ function bib(){
  document.querySelectorAll('#bib [data-bs]').forEach(x=>x.onclick=()=>{bf.st=x.dataset.bs;bib()});
  const q=$('bq');q.oninput=()=>{bf.q=q.value;const p=q.selectionStart;bib();const n=$('bq');n.focus();n.setSelectionRange(p,p)};
  document.querySelectorAll('#bib [data-bseen]').forEach(x=>x.onchange=()=>{bs().seen[x.dataset.bseen]=x.checked;save();bib()});
- document.querySelectorAll('#bib [data-bfav]').forEach(x=>x.onclick=()=>{const k=x.dataset.bfav;bs().fav[k]=!bs().fav[k];save();bib()});
+ document.querySelectorAll('#bib [data-bfav]').forEach(x=>x.onclick=()=>{const k=x.dataset.bfav;bs().fav[k]=!bs().fav[k];if(bs().fav[k]){const v=BIB.V.find(y=>y[0]==k);queueLike({id:'bib:'+k,tipo:'me gusta',titulo:v[3],texto:v[5],url:'https://www.youtube.com/watch?v='+k,origen:'Biblioteca'})}save();bib()});
  document.querySelectorAll('#bib [data-bnote]').forEach(x=>x.oninput=()=>{bs().note[x.dataset.bnote]=x.value;save()});
  document.querySelectorAll('#bib [data-play]').forEach(b=>b.onclick=()=>{const id=b.dataset.play;b.outerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`})}
-const V={hoy,ruta,apr,bib,muro,tal,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,apr:1,bib:1,muro:1,tal:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
+
+/* ===== Descargas ===== */
+let DL={ok:null,items:[]};const hasApp=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dl);
+function dlSend(o){try{window.webkit.messageHandlers.dl.postMessage(o)}catch(e){}}
+const fmtB=n=>{n=+n||0;const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
+window.dlUpdate=d=>{DL=d;const act=d.items.filter(x=>x.status=='active'||x.status=='waiting'||x.status=='paused');const tot=act.reduce((a,x)=>a+ +x.total,0),dn=act.reduce((a,x)=>a+ +x.done,0);
+ let bar=document.getElementById('gbar');if(!bar){bar=document.createElement('div');bar.id='gbar';bar.style.cssText='position:fixed;left:0;right:0;top:0;height:3px;z-index:50;background:transparent;pointer-events:none';bar.innerHTML='<i style="display:block;height:100%;width:0;background:var(--ok);transition:width .4s"></i>';document.body.appendChild(bar)}
+ bar.firstChild.style.width=(act.length&&tot?Math.min(100,dn/tot*100):0)+'%';bar.style.opacity=act.length?1:0;
+ if(cur=='dl')dlList()};
+function dlRow(x){const t=+x.total,dn=+x.done,p=t?Math.round(dn/t*100):0,sp=+x.speed,eta=sp&&t?Math.round((t-dn)/sp):0;
+ const st={active:'descargando',waiting:'en cola',paused:'en pausa',complete:'completada',error:'error',removed:'cancelada'}[x.status]||x.status;
+ return `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px"><b style="flex:1 1 200px;word-break:break-all">${esc(x.name||'…')}</b><span class="tag">${x.bt?'torrent · ':''}${st}</span></div>
+ <div style="height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin:8px 0"><div style="height:100%;width:${p}%;background:${x.status=='error'?'#d29922':'var(--ok)'};transition:width .4s"></div></div>
+ <div class="row" style="font:12px var(--mono);color:var(--mu)"><span style="flex:none">${p}% · ${fmtB(dn)} / ${t?fmtB(t):'?'}</span><span style="flex:none">${x.status=='active'?fmtB(sp)+'/s'+(eta?' · '+(eta>90?Math.round(eta/60)+' min':eta+' s'):''):''}</span>
+ <span style="flex:1;text-align:right">${x.status=='active'||x.status=='waiting'?`<button class="bt g" style="padding:2px 10px" data-dc="pause" data-g="${x.gid}">Pausar</button> `:''}${x.status=='paused'?`<button class="bt g" style="padding:2px 10px" data-dc="resume" data-g="${x.gid}">Reanudar</button> `:''}${x.status=='complete'?`<button class="bt g" style="padding:2px 10px" data-dc="open" data-g="${x.gid}">Mostrar</button> `:''}<button class="bt g" style="padding:2px 10px" data-dc="remove" data-g="${x.gid}">${x.status=='complete'||x.status=='error'?'Quitar':'Cancelar'}</button></span></div>
+ ${x.err?`<p class="note" style="margin:6px 0 0">${esc(x.err)}</p>`:''}</div>`}
+function dlList(){const el=document.getElementById('dll');if(!el)return;const it=DL.items.slice().sort((a,b)=>({active:0,waiting:1,paused:2,error:3,complete:4}[a.status]??5)-({active:0,waiting:1,paused:2,error:3,complete:4}[b.status]??5));
+ el.innerHTML=it.length?it.map(dlRow).join(''):'<p class="note">Todavía no hay descargas.</p>';
+ el.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>dlSend({a:b.dataset.dc,g:b.dataset.g}))}
+function dl(){const app=hasApp();
+ $('dl').innerHTML=`<h1>Descargas</h1><p class="sub">Pega un enlace o un magnet de Brave y se descarga con progreso, pausa y reanudación. Se guarda en <code>~/Downloads/DevHub</code>.</p>
+ ${app?(DL.ok===false?'<div class="warn">Falta aria2: ejecuta <code>brew install aria2</code> y reabre la app.</div>':''):'<div class="warn">El gestor con progreso solo funciona en la app de Mac «Dev Hub». Aquí puedes abrir el enlace en una pestaña nueva y descargarlo con el navegador.</div>'}
+ <div class="card"><div class="row"><input type="text" id="dlu" placeholder="https://… o magnet:?xt=…" autocomplete="off"><button class="bt" id="dla">Descargar</button></div>
+ <p class="note" style="margin:8px 0 0">Acepta http, https, ftp y magnet. Descarga solo lo que sea legal y de fuentes de confianza: los instaladores (.dmg, .pkg) los abres tú a mano después de revisarlos.</p></div>
+ <div class="sec">Instalaciones y descargas</div><div id="dll"></div>
+ <div class="row" style="margin-top:10px"><button class="bt g" id="dlf" style="flex:none">Abrir carpeta</button></div>`;
+ const add=()=>{const u=$('dlu').value.trim();if(!/^(https?:\/\/|ftp:\/\/|magnet:\?)/i.test(u)){$('dlu').style.borderColor='#d29922';return}
+  if(app){dlSend({a:'add',u});$('dlu').value='';$('dlu').style.borderColor=''}else if(/^https?:/i.test(u)){window.open(u,'_blank','noopener')}};
+ $('dla').onclick=add;$('dlu').onkeydown=e=>{if(e.key=='Enter')add()};$('dlf').onclick=()=>dlSend({a:'folder'});dlList()}
+const V={hoy,ruta,apr,bib,dl,muro,tal,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,apr:1,bib:1,dl:1,muro:1,tal:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
 function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEach(k=>{$(k).classList.toggle('hide',k!=cur);if(k==cur)V[k]()});document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==cur))}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('inst');if(b)b.classList.remove('hide')});
-load();render();
+load();sendCola();render();
 </script>
 </html>

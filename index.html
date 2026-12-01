@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dev Hub</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0071e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230071e3%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2714%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27700%27%3EDH%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfd;--card:#fff;--fg:#1d1d1f;--mu:#6e6e73;--ln:#e5e5ea;--ac:#0071e3;--ok:#248a3d;--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--mu:#98989d;--ln:#2c2c2e;--ac:#2997ff;--ok:#30d158}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.bar{max-width:920px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:6px;height:54px;overflow-x:auto}
+.bar b{margin-right:auto;font-size:17px;white-space:nowrap}
+.tab{border:0;background:none;color:var(--mu);font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--fg);color:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:30px;letter-spacing:-.6px;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 22px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:18px}
+.big{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.lbl{color:var(--mu);font-size:13px}
+.bt{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.bt.g{background:none;color:var(--ac);border:1px solid var(--ln)}
+.bt.x{background:none;color:var(--mu);padding:4px 8px;font-weight:400}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 140px}.row>.bt{flex:none}
+.wk{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--ln)}
+.wk:first-child{border-top:0}
+.wk input{width:22px;height:22px;accent-color:var(--ac);margin-top:3px;flex:none}
+.wk.done .t{opacity:.45;text-decoration:line-through}
+.wk small{color:var(--mu);display:block}
+.tag{font-size:12px;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;color:var(--mu)}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
+.cols h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+.item{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
+.item p{margin:4px 0 8px;color:var(--mu);font-size:14px}
+.log{border-top:1px solid var(--ln);padding:12px 0}.log:first-child{border:0}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--ln)}.heat i.on{background:var(--ok)}
+.note{font-size:13px;color:var(--mu);margin-top:10px}
+a{color:var(--ac);text-decoration:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chip{border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.rp{display:flex;gap:6px;flex-wrap:wrap}.rp button{border:1px solid var(--ln);background:none;color:var(--fg);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}.rp button.on{background:var(--fg);color:var(--bg)}
+code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:13px}.warn{border-left:3px solid #ff9f0a;padding:8px 12px;color:var(--mu);font-size:14px;margin-bottom:14px}
+.hide{display:none}
+@media(max-width:560px){h1{font-size:26px}}
+</style>
+<header><div class="bar"><b>Dev Hub</b>
+<button class="tab" data-v="hoy">Hoy</button><button class="tab" data-v="ruta">Ruta</button><button class="tab" data-v="muro">Muro</button><button class="tab" data-v="cer">Cerebro</button><button class="tab" data-v="asi">Asistente</button><button class="tab" data-v="ins">Insignias</button><button class="tab" data-v="herr">Herramientas</button><button class="tab" data-v="log">Diario</button><button class="tab" data-v="ing">Ingresos</button><button class="tab" data-v="mas">Datos</button></div></header>
+<main>
+<div id="ns" class="warn hide">Este navegador bloquea el guardado: lo que apuntes se perderá al cerrar. Abre el archivo en Safari o Chrome normales, o usa Datos → Exportar.</div>
+<section id="hoy"></section><section id="ruta" class="hide"></section><section id="muro" class="hide"></section><section id="cer" class="hide"></section><section id="asi" class="hide"></section><section id="ins" class="hide"></section><section id="herr" class="hide"></section><section id="log" class="hide"></section><section id="ing" class="hide"></section><section id="mas" class="hide"></section>
+</main>
+<script>
+const K='devhub.v1', START='2026-12-01';
+/*VAULT*/const VAULT={"built":"","vaultPath":"","log":[],"next":[],"notes":[]};/*END*/
+/*CHANGELOG*/const CHANGELOG=[["2026-12-01","Nuevo: pestañas Cerebro (conectada a tu Obsidian) y Asistente (Claude y ChatGPT)."],["2026-12-01","Nuevo: saludo según la hora y días estudiados este mes."],["2026-12-01","Nuevo: la app recuerda la última pestaña."],["2026-12-01","Nuevo: bloque Novedades en Hoy."]];/*END*/
+const WEEKS=[
+['1-2','JavaScript básico','Variables, funciones, arrays, objetos → repo aprendiendo-js con 10 ejercicios'],
+['3','Node.js','Módulos, archivos, argumentos → script que ordena una carpeta'],
+['4','Git a fondo','Ramas, PRs, issues → un PR propio'],
+['5','API REST de GitHub','fetch sin token → CLI que muestra repos y estrellas'],
+['6','CLI publicada','README, licencia MIT → gh-resumen'],
+['7-8','GitHub Actions','Workflows YAML → Action que revisa enlaces rotos'],
+['9','Tests básicos','node:test para mis herramientas'],
+['10','Mini web con la API','Panel de repos en GitHub Pages'],
+['11','Pulir y documentar','README con capturas y demo'],
+['12','Ofrecerlo','Una herramienta + una oferta clara']];
+const IDEAS=[
+['gh-resumen','CLI que resume un repo con la API pública.'],
+['Comprobador de enlaces','GitHub Action para el README.'],
+['Generador de README','A partir de la estructura de carpetas.'],
+['Panel de repos','Web estática con filtros.'],
+['Plantilla de landing','Base reutilizable de mis gigs.'],
+['Cotizador por JSON','Calculadora de presupuestos configurable.']];
+const ST=['Idea','Construyendo','Publicada'];
+let S;
+function load(){try{S=JSON.parse(localStorage[K])}catch(e){}
+ if(!S||!S.w){S={w:{},tools:IDEAS.map(i=>({n:i[0],d:i[1],s:0})),logs:[],inc:[],ex:{}}}}
+let NOSTORE=false;function save(){try{localStorage[K]=JSON.stringify(S)}catch(e){NOSTORE=true}}
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function greet(){const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches'}
+function monthDays(){const m=today().slice(0,7);return Object.keys(S.ex).filter(d=>d.startsWith(m)&&S.ex[d]).length}
+function obs(path){return 'obsidian://open?path='+encodeURIComponent(path)}
+function day(){return Math.floor((new Date(today())-new Date(START))/864e5)+1}
+function streak(){let n=0,d=new Date(today());if(!S.ex[today()])d.setDate(d.getDate()-1);
+ while(S.ex[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}return n}
+function hoy(){
+ const done=WEEKS.filter((_,i)=>S.w[i]).length, pub=S.tools.filter(t=>t.s==2).length,
+ tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
+ let heat='';for(let i=27;i>=0;i--){const d=new Date(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[d.toISOString().slice(0,10)]?'on':''}" title="${d.toISOString().slice(0,10)}"></i>`}
+ $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} de la ruta · ${monthDays()} días estudiados este mes. Un día cuenta solo si has estudiado o construido algo.</p>
+ <div class="grid">
+ <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos</div></div>
+ <div class="card"><div class="big">${done}/${WEEKS.length}</div><div class="lbl">bloques de la ruta</div></div>
+ <div class="card"><div class="big">${pub}</div><div class="lbl">herramientas publicadas</div></div>
+ <div class="card"><div class="big">${tot.toFixed(0)} €</div><div class="lbl">ingresos reales apuntados</div></div></div>
+ <div class="card" style="margin-top:14px"><b>¿Has estudiado o construido algo hoy?</b>
+ <div class="row" style="margin-top:10px"><input id="hn" type="text" placeholder="Qué has hecho (una línea)"><button class="bt" id="hb">Marcar el día</button></div>
+ <div class="heat">${heat}</div><div class="note">Últimos 28 días. Solo se ve aquí, en tu navegador.</div></div>
+ <div class="card" style="margin-top:14px"><b>Novedades de la app</b>${CHANGELOG.slice(0,8).map(c=>`<div class="log"><span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa. Elige una herramienta y ofrécela.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p></div>`;
+ $('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render()}}
+function ruta(){
+ $('ruta').innerHTML=`<h1>Ruta de 12 semanas</h1><p class="sub">Cada bloque termina con algo publicado en GitHub.</p><div class="card">`+
+ WEEKS.map((w,i)=>`<label class="wk ${S.w[i]?'done':''}"><input type="checkbox" data-i="${i}" ${S.w[i]?'checked':''}><span class="t"><b>Semana ${w[0]} · ${w[1]}</b><small>${w[2]}</small></span></label>`).join('')+`</div>
+ <p class="note">Recursos gratis: <a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp</a> · <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN</a> · <a href="https://javascript.info" target="_blank" rel="noopener">javascript.info</a> · <a href="https://docs.github.com" target="_blank" rel="noopener">docs.github.com</a></p>`;
+ document.querySelectorAll('#ruta input').forEach(x=>x.onchange=()=>{S.w[x.dataset.i]=x.checked;save();render()})}
+function herr(){
+ $('herr').innerHTML=`<h1>Herramientas</h1><p class="sub">Empieza por la más fácil. Pasa cada una de Idea a Construyendo a Publicada.</p>
+ <div class="card" style="margin-bottom:14px"><div class="row"><input id="tn" type="text" placeholder="Nombre de la herramienta"><input id="td" type="text" placeholder="Qué problema resuelve"><button class="bt" id="tb">Añadir</button></div></div>
+ <div class="cols">`+ST.map((s,si)=>`<div><h3>${s}</h3>`+S.tools.map((t,i)=>t.s==si?`<div class="item"><b>${esc(t.n)}</b><p>${esc(t.d)}</p><div class="row" style="gap:6px">${si>0?`<button class="bt g" data-m="${i}" data-d="-1">←</button>`:''}${si<2?`<button class="bt g" data-m="${i}" data-d="1">→</button>`:''}<button class="bt x" data-r="${i}">Borrar</button></div></div>`:'').join('')+`</div>`).join('')+`</div>`;
+ $('tb').onclick=()=>{const n=$('tn').value.trim();if(!n)return;S.tools.push({n,d:$('td').value.trim(),s:0});save();render()};
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.tools[b.dataset.m].s+=+b.dataset.d;save();render()});
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar esta herramienta?')){S.tools.splice(b.dataset.r,1);save();render()}})}
+function log(){
+ $('log').innerHTML=`<h1>Diario</h1><p class="sub">Qué hice, qué aprendí, siguiente paso.</p>
+ <div class="card"><textarea id="ln" placeholder="Hoy he..."></textarea><div style="margin-top:10px"><button class="bt" id="lb">Guardar entrada</button></div></div>
+ <div class="card" style="margin-top:14px">${S.logs.length?S.logs.map((l,i)=>`<div class="log"><span class="lbl">${l.d}</span><div>${esc(l.t)}</div><button class="bt x" data-l="${i}">Borrar</button></div>`).join(''):'<span class="lbl">Aún no hay entradas.</span>'}</div>`;
+ $('lb').onclick=()=>{const t=$('ln').value.trim();if(!t)return;S.logs.unshift({d:today(),t});save();render()};
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.logs.splice(b.dataset.l,1);save();render()})}
+function ing(){
+ const tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
+ $('ing').innerHTML=`<h1>Ingresos</h1><p class="sub">Solo dinero que ha entrado de verdad. Total: <b>${tot.toFixed(2)} €</b>. Nada de previsiones.</p>
+ <div class="card"><div class="row"><input id="id" type="date" value="${today()}"><input id="in" type="text" placeholder="Concepto (p. ej. gig A, cliente X)"><input id="ia" type="number" step="0.01" placeholder="Importe neto €"><button class="bt" id="ib">Añadir</button></div></div>
+ <div class="card" style="margin-top:14px">${S.inc.length?S.inc.map((x,i)=>`<div class="log"><span class="lbl">${x.d}</span> · ${esc(x.n)} · <b>${Number(x.a).toFixed(2)} €</b> <button class="bt x" data-x="${i}">Borrar</button></div>`).join(''):'<span class="lbl">Aún no hay ingresos apuntados.</span>'}</div>`;
+ $('ib').onclick=()=>{const a=parseFloat($('ia').value);if(!$('in').value.trim()||isNaN(a))return;S.inc.unshift({d:$('id').value||today(),n:$('in').value.trim(),a});save();render()};
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.inc.splice(b.dataset.x,1);save();render()})}
+function mas(){
+ $('mas').innerHTML=`<h1>Datos</h1><p class="sub">Todo se guarda solo en este navegador. Haz copia de vez en cuando.</p>
+ <div class="card"><div class="row"><button class="bt" id="ex">Exportar copia (.json)</button><button class="bt g" id="im">Importar copia</button><input id="fi" type="file" accept=".json" class="hide"></div>
+ <div class="row" style="margin-top:12px"><button class="bt g" id="ie">Importar de la extensión</button><input id="fe" type="file" accept=".json" class="hide"></div>
+ <p class="note" id="iem">Mezcla los repos que guardaste desde GitHub con la extensión (no borra nada de lo que ya tienes).</p>
+ <p class="note">Cerebro en Obsidian: carpeta outputs/alvaro-vault → Dev Hub/00 Cerebro Dev.</p></div>`;
+ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='devhub-'+today()+'.json';a.click()};
+ $('ie').onclick=()=>$('fe').click();
+ $('fe').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.format!=='devhub-ext-v1')throw 0;
+  S.items=S.items||{};S.react=S.react||{};S.ideas=S.ideas||{};S.seen=S.seen||{};let n=0;
+  Object.keys(d.items||{}).forEach(k=>{S.items[k]=d.items[k];S.seen[k]='ext';n++});
+  Object.keys(d.react||{}).forEach(k=>{S.react[k]=d.react[k]});
+  Object.keys(d.ideas||{}).forEach(k=>{S.ideas[k]=d.ideas[k]});
+  save();$('iem').textContent='Importados '+n+' repos. Míralos en Muro → Me gusta, Ideas, Ya lo tengo o Descartados.'}catch(x){$('iem').textContent='Ese archivo no es una exportación de la extensión.'}})};
+ $('im').onclick=()=>$('fi').click();
+ $('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.w||!d.tools)throw 0;S=d;save();render()}catch(x){alert('Archivo no válido')}})}}
+
+const TOP={skills:['Skills de agentes','topic:agent-skills'],obsidian:['Obsidian','topic:obsidian-plugin'],actions:['GitHub Actions','topic:github-actions'],cli:['Herramientas CLI','topic:cli topic:javascript'],music:['Música y audio','topic:audio topic:music-production'],web:['Webs y landings','topic:landing-page topic:html']};
+const BAD=/watermark|anti-?attribution|crack|keygen|cheat|bypass|stealer|exploit kit|ransom/i;
+let mt='skills',mf='todos',mmsg='';
+function react(n,v){S.react=S.react||{};S.react[n]=S.react[n]===v?null:v;save();render()}
+async function fetchTop(k){
+ S.cache=S.cache||{};const c=S.cache[k];if(c&&Date.now()-c.t<36e5)return c.d;
+ const r=await fetch('https://api.github.com/search/repositories?q='+encodeURIComponent(TOP[k][1]+' stars:>50')+'&sort=stars&order=desc&per_page=12',{headers:{Accept:'application/vnd.github+json'}});
+ if(!r.ok)throw new Error(r.status==403?'Límite de la API de GitHub alcanzado (60 consultas/hora sin token). Prueba en un rato.':'GitHub respondió '+r.status);
+ const j=await r.json();const d=j.items.filter(i=>!BAD.test(i.full_name+' '+(i.description||''))).map(i=>({n:i.full_name,d:i.description||'',s:i.stargazers_count,l:i.language||'',u:i.html_url,k}));
+ S.cache[k]={t:Date.now(),d};save();return d}
+function muro(){
+ const R=S.react||{};const cnt=k=>Object.entries(R).filter(([n,v])=>v=='like'&&(S.seen||{})[n]==k).length;
+ $('muro').innerHTML=`<h1>Muro de GitHub</h1><p class="sub">Repos y skills relacionados con lo que haces. Reacciona y el muro aprende qué te interesa.</p>
+ <div class="warn">Las estrellas no garantizan seguridad. Lee el repo y el código antes de instalar nada.</div>
+ <div class="chips">${Object.keys(TOP).map(k=>`<button class="chip ${k==mt?'on':''}" data-t="${k}">${TOP[k][0]}${cnt(k)?' · '+cnt(k)+' ♥':''}</button>`).join('')}</div>
+ <div class="chips">${[['todos','Todos'],['like','Me gusta'],['idea','Ideas'],['have','Ya lo tengo'],['no','Descartados']].map(f=>`<button class="chip ${f[0]==mf?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+ <div id="mw"><span class="lbl">Cargando…</span></div>`;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{mt=b.dataset.t;render()});
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{mf=b.dataset.f;render()});
+ const draw=list=>{S.seen=S.seen||{};list.forEach(i=>S.seen[i.n]=i.k);S.items=S.items||{};list.forEach(i=>S.items[i.n]=i);save();
+  let all=mf=='todos'?list.filter(i=>R[i.n]!='no'):Object.values(S.items).filter(i=>R[i.n]==mf);
+  $('mw').innerHTML=all.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">`+all.map(i=>`<div class="card"><b><a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.n)}</a></b><p class="lbl" style="margin:4px 0 8px">${esc(i.d).slice(0,180)}</p><div class="row" style="margin-bottom:8px"><span class="tag">★ ${i.s.toLocaleString('es')}</span>${i.l?`<span class="tag">${esc(i.l)}</span>`:''}</div>
+  ${i.k=='skills'?`<div class="note" style="margin:0 0 8px">Instalar (tras revisarlo): <code>npx skills add ${esc(i.n)} -g -y</code></div>`:''}
+  <div class="rp">${[['like','♥ Me gusta'],['idea','💡 Idea'],['have','✔ Ya lo tengo'],['no','✕ No']].map(r=>`<button class="${R[i.n]==r[0]?'on':''}" data-r="${esc(i.n)}" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>
+  ${R[i.n]=='idea'?`<textarea data-ia="${esc(i.n)}" placeholder="¿Qué podrías construir con esto?" style="margin-top:8px;min-height:60px">${esc((S.ideas||{})[i.n]||'')}</textarea>`:''}</div>`).join('')+'</div>':'<span class="lbl">Nada aquí todavía.</span>';
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>react(b.dataset.r,b.dataset.v));
+  document.querySelectorAll('[data-ia]').forEach(t=>t.onchange=()=>{S.ideas=S.ideas||{};S.ideas[t.dataset.ia]=t.value;save()})};
+ if(mf!='todos'){draw([]);return}
+ fetchTop(mt).then(draw).catch(e=>{$('mw').innerHTML=`<div class="card"><b>No se pudo cargar</b><p class="lbl">${esc(e.message==='Failed to fetch'?'Sin conexión o bloqueado por el navegador.':e.message)}</p></div>`})}
+const INS=[
+['Quickdraw','Cerrar un issue o pull request en menos de 5 minutos desde que se abre.','Es lo más fácil, pero también lo más trivial. Úsalo como práctica real: abre un issue de una tarea de tu repo y ciérralo al resolverla.'],
+['Pull Shark','Tener pull requests fusionados (el primer nivel pide 2; hay niveles de 16, 128 y 1024).','Trabaja con ramas: una rama por mejora, PR a main y merge. Es el flujo profesional que de todas formas tienes que aprender (semana 4).'],
+['Pair Extraordinaire','Fusionar un PR con un commit coautorizado (niveles de 1, 10, 24 y 48).','Necesita a otra persona real: un amigo o colaborador que coescriba contigo con «Co-authored-by».'],
+['Galaxy Brain','Respuestas aceptadas en Discussions de repositorios (en el foro general de la comunidad ya no cuenta).','Activa Discussions en tu repo y responde dudas reales de otras personas cuando tengas usuarios.']];
+function ins(){
+ S.ins=S.ins||{};
+ $('ins').innerHTML=`<h1>Insignias de GitHub</h1><p class="sub">Qué piden, cómo ganarlas de forma legítima y qué aprender para conseguirlas.</p>
+ <div class="warn">Las insignias se ganan con actividad real. No hay atajos honestos: nada de cuentas falsas, PRs de relleno ni compras. Las reglas pueden cambiar: mira tu pestaña oficial <a href="https://github.com/?tab=achievements" target="_blank" rel="noopener">Achievements</a>. Fuente de esta lista: guías de la comunidad, no oficiales.</div>
+ <div class="card">${INS.map((x,i)=>`<label class="wk ${S.ins[i]?'done':''}"><input type="checkbox" data-n="${i}" ${S.ins[i]?'checked':''}><span class="t"><b>${x[0]}</b><small>${x[1]}</small><small>→ ${x[2]}</small></span></label>`).join('')}</div>
+ <h2 style="font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin:26px 0 8px">Aprende esto y suma a tu perfil</h2>
+ <div class="card"><div class="log"><b>Flujo de ramas y PRs</b><div class="lbl">Rama → commit → PR → merge. Base de Pull Shark y de cualquier trabajo en equipo.</div></div>
+ <div class="log"><b>Issues y plantillas</b><div class="lbl">Un issue por tarea; plantilla en .github/ISSUE_TEMPLATE. Hace tu repo más serio.</div></div>
+ <div class="log"><b>README profesional</b><div class="lbl">Qué hace, cómo instalarlo, captura, licencia. Es lo que decide si alguien usa tu herramienta.</div></div>
+ <div class="log"><b>GitHub Actions básicas</b><div class="lbl">Un workflow que ejecute tests o revise enlaces. Semana 7-8 de la ruta.</div></div>
+ <div class="log"><b>Releases y versiones</b><div class="lbl">Etiquetas v0.1.0 y notas de versión: tus herramientas parecen producto.</div></div>
+ <div class="log"><b>Perfil README</b><div class="lbl">Ya tienes el repo M4k0y; cuéntalo con 3 proyectos reales y enlaces.</div></div></div>`;
+ document.querySelectorAll('#ins input').forEach(x=>x.onchange=()=>{S.ins[x.dataset.n]=x.checked;save();render()})}
+
+function cer(){
+ const v=VAULT;
+ $('cer').innerHTML=`<h1>Cerebro</h1><p class="sub">Lo último de tu Obsidian${v.built?' (leído el '+esc(v.built)+')':''}. Se actualiza cada mañana.</p>`+(v.built?`
+ <div class="card"><b>Diario del Dev Hub</b>${v.log.map(l=>`<div class="log">${esc(l)}</div>`).join('')||'<span class="lbl">Sin entradas.</span>'}</div>
+ <div class="card" style="margin-top:14px"><b>Siguientes mejoras (backlog)</b>${v.next.map(l=>`<div class="log">${esc(l)}</div>`).join('')||'<span class="lbl">Vacío.</span>'}</div>
+ <div class="card" style="margin-top:14px"><b>Abrir en Obsidian</b><div class="row" style="margin-top:8px">${v.notes.map(n=>`<a class="bt g" href="${obs(v.vaultPath+'/'+n[1])}">${esc(n[0])}</a>`).join('')}</div><p class="note">Si Obsidian no se abre, comprueba que esa carpeta está añadida como vault.</p></div>`:`<div class="card"><b>Aún sin datos</b><p class="lbl">Ejecuta build.py o espera a la tarea de las 6:30.</p></div>`);}
+function aiPrompt(q){
+ const i=WEEKS.findIndex((_,i)=>!S.w[i]);
+ return 'Soy Álvaro, estoy aprendiendo a programar para crear herramientas de GitHub. Día '+Math.max(day(),1)+' de mi ruta de 12 semanas; racha: '+streak()+' días; siguiente bloque: '+(i<0?'ruta completa':WEEKS[i][0]+' '+WEEKS[i][1])+'. Responde en español de España, directo y con pasos pequeños. '+q}
+let ai=(()=>{try{return localStorage['devhub.ai']||'claude'}catch(e){return 'claude'}})();
+function asi(){
+ const Q=[['Ejercicio de hoy','Ponme un ejercicio de 20 minutos para mi siguiente bloque, con enunciado y comprobación, sin darme la solución todavía.'],['Explícame un error','Voy a pegarte un error de mi código; explícame la causa y cómo arreglarlo paso a paso.'],['Revisar mi código','Voy a pegarte mi código; revísalo y dime 3 mejoras concretas.'],['Idea de herramienta','Propón 3 ideas de herramientas pequeñas para GitHub que pueda construir en una semana con mi nivel.']];
+ $('asi').innerHTML=`<h1>Asistente</h1><p class="sub">Abre Claude o ChatGPT con tu contexto ya escrito. No hay claves ni costes: se abre en tu cuenta y decides tú qué enviar.</p>
+ <div class="chips">${[['claude','Claude'],['gpt','ChatGPT'],['alt','Alternar']].map(a=>`<button class="chip ${a[0]==ai?'on':''}" data-ai="${a[0]}">${a[1]}</button>`).join('')}</div>
+ <div class="grid">${Q.map((q,i)=>`<div class="card"><b>${q[0]}</b><p class="lbl">${q[1]}</p><button class="bt" data-q="${i}">Preguntar</button></div>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><b>Pregunta libre</b><textarea id="aq" placeholder="Escribe lo que quieras preguntar"></textarea><div style="margin-top:10px"><button class="bt" id="ab">Preguntar</button></div></div>
+ <p class="note">Si lo abierto no trae el texto, usa «Copiar» y pégalo. ChatGPT y Claude tienen límites de uso: si uno se agota, cambia al otro.</p>
+ <div style="margin-top:8px"><button class="bt g" id="ac">Copiar el contexto</button></div>`;
+ const go=q=>{const t=aiPrompt(q);let w=ai;if(ai=='alt'){const l=(()=>{try{return localStorage['devhub.ai.last']}catch(e){}})();w=l=='claude'?'gpt':'claude';try{localStorage['devhub.ai.last']=w}catch(e){}}
+  window.open((w=='claude'?'https://claude.ai/new?q=':'https://chatgpt.com/?q=')+encodeURIComponent(t),'_blank','noopener')};
+ document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{ai=b.dataset.ai;try{localStorage['devhub.ai']=ai}catch(e){}render()});
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go(Q[b.dataset.q][1]));
+ $('ab').onclick=()=>{const q=$('aq').value.trim();if(q)go(q);else $('aq').focus()};
+ $('ac').onclick=()=>{navigator.clipboard.writeText(aiPrompt($('aq').value.trim())).then(()=>{$('ac').textContent='Copiado'}).catch(()=>{window.prompt('Copia el texto:',aiPrompt($('aq').value.trim()))})}}
+const V={hoy,ruta,muro,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,muro:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
+function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEach(k=>{$(k).classList.toggle('hide',k!=cur);if(k==cur)V[k]()});document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==cur))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});
+load();render();
+</script>
+</html>

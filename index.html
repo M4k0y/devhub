@@ -142,6 +142,7 @@ pre,code{font-family:var(--mono)}
 
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mu:#8b949e;--ln:#30363d;--ac:#4493f8;--ok:#3fb950;--h3:#26a641}
 :root[data-theme=light]{color-scheme:light;--bg:#ffffff;--card:#f6f8fa;--fg:#1f2328;--mu:#59636e;--ln:#d1d9e0;--ac:#0969da;--ok:#1a7f37;--h3:#2da44e}
+:root[data-dens=c] .card,:root[data-dens=c] .item{padding:10px 12px}:root[data-dens=c] .wk{padding:6px 0}:root[data-dens=c] .log{padding:6px 0}
 :root[data-fs=m] main{zoom:1.1}:root[data-fs=l] main{zoom:1.22}
 .ov{position:fixed;inset:0;background:rgba(1,4,9,.55);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px}
 .ov .box{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:18px;width:100%;max-width:520px;max-height:76vh;overflow:auto}
@@ -315,6 +316,7 @@ function herr(){
 let lf='';
 function logTags(t){return [...new Set((String(t).match(/#[\p{L}\d_-]+/gu)||[]).map(x=>x.toLowerCase()))]}
 function logMd(){return '# Diario Dev Hub\n\n'+S.logs.map(l=>'## '+l.d+'\n\n'+l.t+'\n').join('\n')}
+function errHtml(){const E=S.errs||[];return `<div class="sec">Errores aprendidos</div><div class="card"><div class="row"><input id="ee" type="text" placeholder="El error o fallo"><input id="ef" type="text" placeholder="Cómo lo arreglé"><button class="bt" id="eb">Apuntar</button></div>${E.length?E.map((x,i)=>`<div class="log"><span class="lbl">${esc(x.d)}</span><div><b>${esc(x.e)}</b></div><div class="lbl" style="font-size:14px">→ ${esc(x.f)}</div><button class="bt x" data-ed="${i}" aria-label="Borrar error">Borrar</button></div>`).join(''):'<p class="note">Cada error resuelto es algo que ya sabes. Apunta el siguiente.</p>'}</div>`}
 function log(){
  const all=[...new Set(S.logs.flatMap(l=>logTags(l.t)))].sort();
  const rows=S.logs.map((l,i)=>[l,i]).filter(([l])=>!lf||logTags(l.t).includes(lf));
@@ -322,8 +324,11 @@ function log(){
  <div class="card"><textarea id="ln" aria-label="Nueva entrada del diario" placeholder="Hoy he... (usa #etiquetas)"></textarea><div class="row" style="margin-top:10px"><button class="bt" id="lb">Guardar entrada</button><button class="bt g" id="lt">Usar plantilla</button></div></div>
  ${all.length?`<div class="chips" style="margin-top:14px"><button class="chip ${lf?'':'on'}" data-lf="">Todas</button>${all.map(t=>`<button class="chip ${lf==t?'on':''}" data-lf="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
  <div class="card" style="margin-top:14px">${rows.length?rows.map(([l,i])=>`<div class="log"><span class="lbl">${l.d}</span><div style="white-space:pre-wrap">${esc(l.t).replace(/#[\p{L}\d_-]+/gu,m=>`<span class="tg" data-lf="${m.toLowerCase()}">${m}</span>`)}</div><button class="bt x" data-l="${i}" aria-label="Borrar entrada">Borrar</button></div>`).join(''):'<span class="lbl">'+(S.logs.length?'Ninguna entrada con esa etiqueta.':'Aún no hay entradas.')+'</span>'}</div>
+ ${errHtml()}
  ${S.logs.length?`<div class="row" style="margin-top:14px"><button class="bt g" id="lc">Copiar como Markdown</button><button class="bt g" id="ld">Descargar .md</button></div><p class="note">Pensado para pegarlo en Obsidian.</p>`:''}`;
  $('lb').onclick=()=>{const t=$('ln').value.trim();if(!t)return;S.logs.unshift({d:today(),t});save();render()};
+ $('eb').onclick=()=>{const e=$('ee').value.trim(),f=$('ef').value.trim();if(!e)return;S.errs=S.errs||[];S.errs.unshift({d:today(),e,f:f||'(sin apuntar)'});save();render()};
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{S.errs.splice(b.dataset.ed,1);save();render()});
  $('lt').onclick=()=>{const a=$('ln');if(!a.value.trim())a.value='Hice: \nAprendí: \nSiguiente paso: \n#';a.focus()};
  document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{lf=(lf==b.dataset.lf?'':b.dataset.lf);render()});
  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.logs.splice(b.dataset.l,1);save();render()});
@@ -498,6 +503,33 @@ const TUT={
  act:{n:'GitHub Actions',i:'Automatizar tests y comprobaciones en cada push.',
   l:[['Workflow mínimo',"# .github/workflows/ci.yml\nname: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm test",'Ejecuta npm test en cada push.']],
   v:['R8_veQiYBjI']}};
+Object.assign(TUT,{
+ py:{n:'Python',i:'Muy usado para scripts, automatizar tareas y audio. Sintaxis limpia.',
+  l:[['Variables y f-strings',"nombre = 'Álvaro'\nedad = 18\nprint(f'Hola {nombre}, tienes {edad} años')","Las f-strings meten variables dentro del texto."],
+     ['Listas y comprensiones',"n = [1, 2, 3, 4, 5]\npares = [x for x in n if x % 2 == 0]\ncuadrados = [x * x for x in n]\nprint(pares, cuadrados)","Equivale a filter y map de JavaScript."],
+     ['Funciones',"def precio(base, iva=0.21):\n    return base * (1 + iva)\n\nprint(precio(100))","def define la función; la sangría marca el bloque."],
+     ['Leer un JSON',"import json\nwith open('datos.json', encoding='utf-8') as f:\n    datos = json.load(f)\nprint(len(datos))","with cierra el archivo solo al terminar."],
+     ['Recorrer archivos',"from pathlib import Path\nfor f in Path('.').glob('*.md'):\n    print(f.name, f.stat().st_size)","pathlib es la forma moderna de trabajar con rutas."]],v:[]},
+ sql:{n:'SQL',i:'El lenguaje para preguntar cosas a una base de datos.',
+  l:[['SELECT y WHERE',"SELECT nombre, estrellas\nFROM repos\nWHERE estrellas > 100;","Elige columnas y filtra filas."],
+     ['Ordenar y limitar',"SELECT nombre, estrellas\nFROM repos\nORDER BY estrellas DESC\nLIMIT 5;","Los 5 con más estrellas."],
+     ['Agrupar',"SELECT lenguaje, COUNT(*) AS total\nFROM repos\nGROUP BY lenguaje;","Cuenta cuántas filas hay por grupo."],
+     ['JOIN',"SELECT r.nombre, a.login\nFROM repos r\nJOIN autores a ON a.id = r.autor_id;","Une dos tablas por una columna común."],
+     ['Insertar y actualizar',"INSERT INTO repos (nombre, estrellas) VALUES ('gh-resumen', 3);\nUPDATE repos SET estrellas = 4 WHERE nombre = 'gh-resumen';","Si olvidas el WHERE en UPDATE, cambias todas las filas."]],v:[]},
+ ts:{n:'TypeScript',i:'JavaScript con tipos: el editor te avisa de errores antes de ejecutar.',
+  l:[['Tipos básicos',"let nombre: string = 'Álvaro';\nlet edad: number = 18;\nlet activo: boolean = true;","El tipo se escribe tras los dos puntos."],
+     ['Interfaces',"interface Repo {\n  nombre: string;\n  estrellas: number;\n  licencia?: string;\n}\nconst r: Repo = { nombre: 'gh-resumen', estrellas: 3 };","El ? marca un campo opcional."],
+     ['Unión de tipos',"type Estado = 'idea' | 'construyendo' | 'publicada';\nlet e: Estado = 'idea';","Solo acepta esos valores exactos."],
+     ['Funciones tipadas',"function precio(base: number, iva = 0.21): number {\n  return base * (1 + iva);\n}","Tipos en parámetros y en lo que devuelve."],
+     ['Compilar y comprobar',"npm install -D typescript\nnpx tsc --init\nnpx tsc --noEmit","--noEmit solo comprueba tipos, sin generar archivos."]],v:[]},
+ dbg:{n:'Depuración',i:'Cómo encontrar y arreglar fallos sin desesperar.',
+  l:[['Mirar valores',"console.log('precio', precio);\nconsole.table(lista);","console.table pinta arrays y objetos como tabla."],
+     ['Leer el error',"// TypeError: Cannot read properties of undefined (reading 'nombre')\n//   at mostrar (app.js:42:18)","Primero el mensaje, luego el archivo y la línea (app.js:42)."],
+     ['Parar en un punto',"function calcular(x) {\n  debugger; // el navegador se detiene aquí con las DevTools abiertas\n  return x * 2;\n}","Puedes inspeccionar variables paso a paso."],
+     ['Caso mínimo',"// 1. Copia solo el trozo que falla\n// 2. Quita todo lo que no hace falta\n// 3. Si sigue fallando, ya sabes dónde está","Reducir el problema suele revelar la causa."],
+     ['Capturar errores',"try {\n  const d = JSON.parse(texto);\n} catch (e) {\n  console.error('JSON inválido:', e.message);\n}","Evita que un dato malo tumbe toda la app."],
+     ['Encontrar el commit culpable',"git bisect start\ngit bisect bad\ngit bisect good <commit-que-iba-bien>\n# prueba y marca good/bad hasta dar con él\ngit bisect reset","Git busca por ti qué cambio rompió algo."]],v:[]}
+});
 const VID={PkZNo7MFNFg:['Learn JavaScript - Full Course for Beginners','freeCodeCamp.org'],a_iQb1lnAEQ:['Learn HTML & CSS – Full Course for Beginners','freeCodeCamp.org'],RGOj5yH7evk:['Git and GitHub for Beginners - Crash Course','freeCodeCamp.org'],h1T61EPwRDw:['Git & GitHub Crash Course for Absolute Beginners (30 min)','Frontend to Backend with Rohan'],RLtyhwFtXQA:['Learn Node.js - Full Tutorial for Beginners','freeCodeCamp.org'],f2EqECiTBL8:['Node.js Full Course for Beginners (7 h)','Dave Gray'],ZtqBQ68cfJc:['The 50 Most Popular Linux & Terminal Commands','freeCodeCamp.org'],R8_veQiYBjI:['GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker','TechWorld with Nana'],'WZCX-RmJN1s':['How to Make Your First VST Plugin #01: Creating New Projects with JUCE','The Audio Programmer'],i_Iq4_Kd7Rc:['Learn Modern C++ by Building an Audio Plugin (JUCE) - Full Course','freeCodeCamp.org'],'iFBtwj23-go':['JUCE Plugin Dev: Intro to JUCE & Audio, Full Plugin Creation for Beginners','Viator DSP'],irUKjHzUO3g:['MIDI Python Scripting for FL Studio - Tutorial','Yılmaz Yurdakul'],GXzUiVu9CAM:['FL Studio 2025, Python & MIDI Scripting as a Sound Design Tool','Sharpend'],hvsk2KryKqk:['Use Python Scripts in the FL Studio Piano Roll!','Russi'],Yi39WSItAWM:['How to Visualize Sound using JavaScript','Adam Thometz'],n3rkF0el0AQ:['Music Visualiser with Three.JS | Deconstructed','Epic Programmer'],IIvjEUBM1tg:['How to Create Claude Skills: SKILL.md Tutorial for Claude Code, Codex & OpenCode','OpenChamber'],O_z9vDLgvoY:['Claude Skills Tutorial (2026): Build, Run, and Share','Kevin Stratvert'],'4YrgqV0odh8':['How to Use Skills in Claude Code (Create, Install & Manage Skills)','Code With Joel'],Ek8JHgZtmcI:['Learn MCP Servers with Python (EASY)','Alejandro AO'],'GLjcyl-hN6Q':['MCP Servers: Full Tutorial for Beginners','Cloud Explainers'],DTtFvYbaMi8:['Build Your Own MCP Server for Claude Code','AyyazTech'],AgXa03ZxJ88:['How To Create Your Own Obsidian Plugin - Step By Step','Florian Ludewig'],kQCc7HYOfpY:['Obsidian Plugin Development 101','Yomaru Hananoshika'],'I-dlA7SA8D8':['Building your Plugin (curso de plugins de Obsidian con IA)','Synaptic Labs'],'0n809nd4Zu4':['Build a Chrome Extension – Course for Beginners','freeCodeCamp.org'],sdFDJaX6s6Q:['How To Create a Chrome Extension for Beginners (2026 Full Tutorial)','Hypernet Tech'],EvEvK8yQchw:['Coding with Cursor: I built a Chrome Extension from Scratch (con IA)','1littlecoder'],'iOnrEq7mP-k':['Build a Command Line Interface (CLI) with Node.js','itzsoft'],YWFL7B0trgA:['Build & Publish Your Own NPM Package with CLI Tool','JB WEBDEVELOPER'],a9f2CCU_1uY:['Create Your Own JavaScript Action | GitHub Actions','PäksTech'],'W-1Zf8lrdxU':['GitHub Actions: Write custom JavaScript & Docker actions (beginner friendly)','glich.stream'],'-g2N4x3dtnc':['SwiftUI macOS app tutorial: Build a Notes App (Beginner, 2025)','Noah Does Coding'],uE8RCE45Yxc:['How to build a macOS app for beginners (Swift, SwiftUI, Xcode 15)','Karin Prater']};
 const BLOCKVID=['PkZNo7MFNFg','RLtyhwFtXQA','RGOj5yH7evk','RLtyhwFtXQA','RLtyhwFtXQA','R8_veQiYBjI','RLtyhwFtXQA','a_iQb1lnAEQ','a_iQb1lnAEQ','RGOj5yH7evk'];
 
@@ -525,7 +557,7 @@ function apr(){
  <div class="card"><b>${t.n}</b><p class="lbl" style="margin:4px 0 0">${t.i}</p></div>
  <div class="sec">Lecciones</div>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${t.l.map((l,i)=>`<div class="card"><b>${esc(l[0])}</b><p class="lbl" style="margin:4px 0">${esc(l[2])}</p><pre><code>${esc(l[1])}</code></pre><button class="bt g" data-cp="${i}">Copiar</button></div>`).join('')}</div>
- <div class="sec">Vídeos</div><div class="vids">${t.v.map(vidCard).join('')}</div>
+ ${t.v.length?`<div class="sec">Vídeos</div><div class="vids">${t.v.map(vidCard).join('')}</div>`:'<p class="note">Aún no hay vídeos verificados para este tema: usa las lecciones y el Catálogo.</p>'}
  <p class="note">Vídeos de terceros: elige el que te encaje y comprueba la fecha, porque algunos cursos se quedan antiguos.</p>`}`;
  if(am==='cat')bib('apr-catalogo');
  if(am==='glo'){const q=$('gq');q.oninput=()=>{gq=q.value;$('gl').innerHTML=gloList()}}
@@ -684,12 +716,13 @@ function hoyWire(){
  $('pgo').onclick=()=>{if(PO.end){clearInterval(PO.t);PO.t=null;PO.end=0;document.title='Dev Hub'}else{PO.done=false;PO.end=Date.now()+1500e3;PO.t=setInterval(pomTick,1000)}render()}}
 
 /* ===== Mejoras diarias: ajustes, atajos, buscador, glosario ===== */
-function applyPrefs(){const P=S.pref||{},r=document.documentElement;if(P.theme==='dark'||P.theme==='light')r.dataset.theme=P.theme;else r.removeAttribute('data-theme');if(P.fs==='m'||P.fs==='l')r.dataset.fs=P.fs;else r.removeAttribute('data-fs')}
+function applyPrefs(){const P=S.pref||{},r=document.documentElement;if(P.theme==='dark'||P.theme==='light')r.dataset.theme=P.theme;else r.removeAttribute('data-theme');if(P.fs==='m'||P.fs==='l')r.dataset.fs=P.fs;else r.removeAttribute('data-fs');if(P.dens==='c')r.dataset.dens='c';else r.removeAttribute('data-dens')}
 function setPref(k,v){S.pref=S.pref||{};S.pref[k]=v;save();applyPrefs()}
-function prefHtml(){const P=S.pref||{},c=(k,v,t)=>`<button class="chip ${(P[k]||(k=='theme'?'auto':'s'))==v?'on':''}" data-pf="${k}:${v}">${t}</button>`;
+function prefHtml(){const P=S.pref||{},c=(k,v,t)=>`<button class="chip ${(P[k]||(k=='theme'?'auto':k=='dens'?'n':'s'))==v?'on':''}" data-pf="${k}:${v}">${t}</button>`;
  const dd=S.lastExport?Math.floor((new Date(today())-new Date(S.lastExport))/864e5):null;
  return `<div class="card" style="margin-top:14px"><b>Apariencia</b><p class="note" style="margin:4px 0 8px">Tema</p><div class="chips" style="margin:0">${c('theme','auto','Automático')}${c('theme','light','Claro')}${c('theme','dark','Oscuro')}</div>
  <p class="note" style="margin:10px 0 8px">Tamaño de letra</p><div class="chips" style="margin:0">${c('fs','s','Normal')}${c('fs','m','Grande')}${c('fs','l','Muy grande')}</div>
+ <p class="note" style="margin:10px 0 8px">Densidad</p><div class="chips" style="margin:0">${c('dens','n','Cómoda')}${c('dens','c','Compacta')}</div>
  <p class="note">Última copia exportada: ${S.lastExport?S.lastExport+(dd>0?' (hace '+dd+' días)':' (hoy)'):'nunca'}. Atajo: pulsa <kbd>?</kbd> para ver todos.</p></div>`}
 const GLOS=[['Git','Programa que guarda la historia de tu código para poder volver atrás.'],['Repositorio','Carpeta de un proyecto con toda su historia de Git.'],['Commit','Foto de tus cambios en un momento, con un mensaje que dice qué hiciste.'],['Rama (branch)','Línea paralela de trabajo para probar algo sin tocar la principal.'],['Merge (fusionar)','Unir los cambios de una rama en otra.'],['Pull request (PR)','Propuesta de cambios en GitHub para que se revise antes de fusionarla.'],['Issue','Tarea, idea o fallo apuntado en un repositorio de GitHub.'],['Fork','Copia de un repositorio ajeno en tu cuenta para proponer cambios.'],['Clone','Descargar un repositorio a tu ordenador con su historia.'],['Push / Pull','Push sube tus commits a GitHub; pull baja los cambios de otros.'],['GitHub Action','Tarea automática (tests, publicar…) que GitHub ejecuta al cambiar el repo.'],['README','Archivo de portada que explica qué es el proyecto y cómo se usa.'],['Licencia','Dice qué pueden hacer otros con tu código (MIT es muy permisiva).'],['.gitignore','Lista de archivos que Git debe ignorar (claves, carpetas pesadas…).'],['API','Forma en que un programa pide datos o acciones a otro servicio.'],['JSON','Formato de texto para guardar datos: claves y valores entre llaves.'],['DOM','El árbol de elementos de la página que JavaScript puede leer y cambiar.'],['localStorage','Pequeño almacén de texto del navegador, solo en ese dispositivo.'],['npm','Gestor de paquetes de Node.js para instalar librerías.'],['CLI','Programa que se usa escribiendo comandos en la terminal.'],['Deploy (despliegue)','Poner tu app en internet para que otros la usen.'],['Bug','Fallo del programa. Se arregla reproduciéndolo y leyendo el error.'],['Token / clave API','Contraseña de un programa. Nunca la subas a un repo.'],['PWA','Web que se instala como app y funciona sin conexión.']];
 const CHEATS=[['git status','Ver qué ha cambiado'],['git add .','Preparar todos los cambios'],['git commit -m "mensaje"','Guardar los cambios preparados'],['git log --oneline','Ver la historia resumida'],['git diff','Ver los cambios línea a línea'],['git switch -c mi-rama','Crear una rama y cambiar a ella'],['git switch main','Volver a la rama principal'],['git merge mi-rama','Fusionar una rama en la actual'],['git push origin HEAD','Subir la rama actual a GitHub'],['git pull','Bajar los cambios de GitHub'],['git clone URL','Descargar un repositorio'],['git restore archivo','Descartar cambios de un archivo'],['git stash','Guardar cambios a un lado temporalmente'],['git remote -v','Ver a qué GitHub apunta']];

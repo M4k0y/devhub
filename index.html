@@ -329,7 +329,18 @@ const STOP=new Set('typescript javascript python rust swift java html css shell 
 function likedWords(){const R=S.react||{},I=S.items||{};const c={};Object.keys(R).filter(n=>R[n]=='like'||R[n]=='idea'||R[n]=='have').forEach(n=>{const i=I[n]||{};((i.n||n).split('/').pop()+' '+(i.d||'')+' '+(i.l||'')).toLowerCase().split(/[^a-z0-9áéíóú+#]+/).forEach(w=>{if(w.length>3&&!STOP.has(w)&&!/^\d+$/.test(w))c[w]=(c[w]||0)+1})});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
 function queueLike(o){S.cola=S.cola||[];if(S.cola.some(c=>c.id==o.id))return;S.cola.push(Object.assign({estado:'nueva',fecha:new Date().toISOString().slice(0,10)},o));save();sendCola()}
 function sendCola(){try{window.webkit.messageHandlers.cola.postMessage(JSON.stringify(S.cola||[]))}catch(e){}}
-function react(n,v){S.react=S.react||{};S.react[n]=S.react[n]===v?null:v;if(S.react[n]&&(v=='like'||v=='idea')){const i=(S.items||{})[n]||{};queueLike({id:'muro:'+n,tipo:v=='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro'})}save();render()}
+function react(n,v){
+ S.react=S.react||{};
+ const next=S.react[n]===v?null:v;
+ S.react[n]=next;
+ const i=(S.items||{})[n]||{};
+ if(next==='like'||next==='idea')queueLike({id:'muro:'+n,tipo:next==='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro'});
+ save();render();
+ if(next==='like'&&hasInst()&&!(S.inst||{})[n]?.ok){
+  if(n==='anthropics/skills')requestInstall('skills',n);
+  if(n==='nektos/act'&&!(S.inst||{}).act?.ok)requestInstall('brew','act');
+ }
+}
 async function fetchTop(k){
  S.cache=S.cache||{};let q=TOP[k][1]+' stars:>50',ck=k;if(k=='foryou'){const w=likedWords();if(w.length<2)return[];q=w.slice(0,2).join(' ')+' stars:>100';ck='foryou:'+w.slice(0,2).join(',')}
  const c=S.cache[ck];if(c&&Date.now()-c.t<36e5)return c.d;
@@ -341,8 +352,9 @@ async function fetchTop(k){
 /* ===== Instalar (con confirmación en la app de Mac) ===== */
 const hasInst=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.inst);
 function instKind(i){const n=i.n;if(i.k=='skills'||n=='anthropics/skills')return['skills',n];if(n=='nektos/act')return['brew','act'];if(/obsidian/i.test(n)||/obsidian/i.test(i.d||''))return['obs',n];return['web',n]}
-window.instDone=r=>{S.inst=S.inst||{};S.inst[r.n]={ok:r.ok,t:r.tail,f:new Date().toISOString().slice(0,10)};if(r.ok){S.react=S.react||{};S.react[r.n]='have'}save();if(cur=='muro')render()};
-function instHtml(i){const[k,n]=instKind(i),st=(S.inst||{})[i.n],e=esc(i.n);
+function requestInstall(k,n){window.webkit.messageHandlers.inst.postMessage({k,n})}
+window.instDone=r=>{S.inst=S.inst||{};S.inst[r.n]={ok:r.ok,t:r.tail,f:new Date().toISOString().slice(0,10)};if(r.ok){S.react=S.react||{};S.react[r.n]='have';if(r.n==='act')S.react['nektos/act']='have'}save();if(cur=='muro')render()};
+function instHtml(i){const[k,n]=instKind(i),st=(S.inst||{})[i.n]||(S.inst||{})[n],e=esc(i.n);
  if(st&&st.ok)return `<div class="note" style="margin:0 0 8px">✔ Instalado el ${st.f}</div>`;
  const err=st&&!st.ok?`<div class="note" style="margin:0 0 6px;color:#d29922">No se pudo instalar: ${esc((st.t||'').slice(-120))}</div>`:'';
  if(k=='skills'||k=='brew')return err+`<div style="margin:0 0 8px"><button class="bt" data-inst="${k}" data-in="${esc(n)}" data-ir="${e}">⬇ Instalar</button> <span class="lbl">${hasInst()?'Te pedirá confirmar. Revisa el repo antes.':'Solo desde la app de Mac.'}</span></div>`;
@@ -350,13 +362,13 @@ function instHtml(i){const[k,n]=instKind(i),st=(S.inst||{})[i.n],e=esc(i.n);
  if(k=='obs')return `<div class="note" style="margin:0 0 8px">Obsidian → Ajustes → Complementos de la comunidad → Explorar → busca «${esc(n.split('/')[1]||n)}» → Instalar y Activar. <a href="${esc(i.u)}" target="_blank" rel="noopener">Revisar repo</a></div>`;
  return `<div style="margin:0 0 8px"><a class="bt g" href="${esc(i.u)}" target="_blank" rel="noopener">Ver cómo instalar</a></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;if(!hasInst()){alert('El botón Instalar funciona en la app de Mac «Dev Hub».');return}
- try{window.webkit.messageHandlers.inst.postMessage({k:b.dataset.inst,n:b.dataset.in})}catch(x){}});
+ try{requestInstall(b.dataset.inst,b.dataset.in)}catch(x){}});
 async function trMuro(){S.tr=S.tr||{};
  for(const p of document.querySelectorAll('.mtr')){const n=p.dataset.tr;if(S.tr[n])continue;const o=p.getAttribute('title')||'';if(!o)continue;
   try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q='+encodeURIComponent(o.slice(0,300)));const j=await r.json();const t=j[0].map(x=>x[0]).join('');if(t){S.tr[n]=t;p.textContent=t.slice(0,200);save()}}catch(e){break}}}
 function muro(){
  const R=S.react||{};const cnt=k=>Object.entries(R).filter(([n,v])=>v=='like'&&(S.seen||{})[n]==k).length;
- $('muro').innerHTML=`<h1>Muro de GitHub</h1><p class="sub">Repos y skills relacionados con lo que haces. Reacciona y el muro aprende qué te interesa.</p>
+ $('muro').innerHTML=`<h1>Muro de GitHub</h1><p class="sub">En la app de Mac, Me gusta abre la confirmación de instalación para act y anthropics/skills. Para los demás repos guarda la reacción.</p>
  <div class="warn">Las estrellas no garantizan seguridad. Lee el repo y el código antes de instalar nada.</div>
  <div class="chips">${Object.keys(TOP).map(k=>`<button class="chip ${k==mt?'on':''}" data-t="${k}">${TOP[k][0]}${cnt(k)?' · '+cnt(k)+' ♥':''}</button>`).join('')}</div>
  <div class="chips">${[['todos','Todos'],['like','Me gusta'],['idea','Ideas'],['have','Ya lo tengo'],['no','Descartados']].map(f=>`<button class="chip ${f[0]==mf?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
@@ -473,13 +485,14 @@ function aprProj(){
 function apr(){
  const t=TUT[ta];
  $('apr').innerHTML=`<h1>Aprender</h1><p class="sub">Lecciones con código y vídeos de cursos gratuitos, o proyectos con vídeo para hacer cosas concretas, con IA o sin ella. Los vídeos se cargan solo cuando pulsas ▶.</p>
- <div class="chips"><button class="chip ${am=='lec'?'on':''}" data-am="lec">📘 Lecciones</button><button class="chip ${am=='pro'?'on':''}" data-am="pro">🚀 Proyectos con vídeo</button></div>
- ${am=='pro'?aprProj():`<div class="chips">${Object.keys(TUT).map(k=>`<button class="chip ${k==ta?'on':''}" data-ta="${k}">${TUT[k].n}</button>`).join('')}</div>
+ <div class="chips"><button class="chip ${am=='lec'?'on':''}" data-am="lec">📘 Lecciones</button><button class="chip ${am=='pro'?'on':''}" data-am="pro">🚀 Proyectos con vídeo</button><button class="chip ${am=='cat'?'on':''}" data-am="cat">Catálogo · ${BIB.V.length} vídeos</button></div>
+ ${am=='cat'?'<div id="apr-catalogo"></div>':am=='pro'?aprProj():`<div class="chips">${Object.keys(TUT).map(k=>`<button class="chip ${k==ta?'on':''}" data-ta="${k}">${TUT[k].n}</button>`).join('')}</div>
  <div class="card"><b>${t.n}</b><p class="lbl" style="margin:4px 0 0">${t.i}</p></div>
  <div class="sec">Lecciones</div>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${t.l.map((l,i)=>`<div class="card"><b>${esc(l[0])}</b><p class="lbl" style="margin:4px 0">${esc(l[2])}</p><pre><code>${esc(l[1])}</code></pre><button class="bt g" data-cp="${i}">Copiar</button></div>`).join('')}</div>
  <div class="sec">Vídeos</div><div class="vids">${t.v.map(vidCard).join('')}</div>
  <p class="note">Vídeos de terceros: elige el que te encaje y comprueba la fecha, porque algunos cursos se quedan antiguos.</p>`}`;
+ if(am==='cat')bib('apr-catalogo');
  document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{am=b.dataset.am;render()});
  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pk=b.dataset.pk;render()});
  document.querySelectorAll('[data-askproj]').forEach(b=>b.onclick=()=>{const c=PROJ.find(x=>x.k==pk);const q='Quiero crear esto con tu ayuda, paso a paso y con mi nivel: '+c.idea+' Pregúntame primero qué quiero conseguir y proponme un plan en pasos pequeños.';const w=(ai=='gpt'?'gpt':(ai=='alt'?'claude':'claude'));window.open((w=='claude'?'https://claude.ai/new?q=':'https://chatgpt.com/?q=')+encodeURIComponent(aiPrompt(q)),'_blank','noopener')});
@@ -528,28 +541,29 @@ function bcard(v){const b=bs(),[id,a,n,t,au,d]=v,ar=BIB.A.find(x=>x[0]==a);
  return `<div class="vid"><button class="th" data-play="${id}" aria-label="Reproducir ${esc(t)}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="pl">▶</span></button><div class="in"><span class="tag">${esc(ar[1])}</span> <span class="tag">${n}</span><b style="margin-top:6px">${esc(d)}</b><span class="lbl" style="display:block;margin:4px 0;font-size:11px;opacity:.8">Título original: ${esc(t.length>70?t.slice(0,70)+"…":t)} · ${esc(au)}</span>
  <div class="row" style="gap:6px"><label class="lbl" style="flex:none"><input type="checkbox" data-bseen="${id}" ${b.seen[id]?'checked':''}> visto</label><button class="bt g" style="flex:none;padding:3px 10px" data-bfav="${id}">${b.fav[id]?'★ favorito':'☆ favorito'}</button></div>
  <textarea data-bnote="${id}" placeholder="Mis apuntes de este vídeo…" style="margin-top:8px;min-height:56px">${esc(b.note[id]||'')}</textarea></div></div>`}
-function bib(){
+function bib(id='bib'){
+ const root=$(id);
  const b=bs(),all=BIB.V,seen=all.filter(v=>b.seen[v[0]]).length,pct=Math.round(seen/all.length*100);
  const order=['fl','mez','arr','web','git','ia','obs','neg','js','sd','rel','vid','py','lin'];
  const next=all.filter(v=>!b.seen[v[0]]).sort((x,y)=>(x[2]=='Inicio'?0:1)-(y[2]=='Inicio'?0:1)||order.indexOf(x[1])-order.indexOf(y[1])).slice(0,3);
  let list=all.filter(v=>(bf.a=='all'||v[1]==bf.a)&&(bf.st=='all'||(bf.st=='seen'?b.seen[v[0]]:bf.st=='todo'?!b.seen[v[0]]:b.fav[v[0]]))&&(!bf.q||(v[3]+' '+v[4]+' '+v[5]).toLowerCase().includes(bf.q.toLowerCase())));
  const ar=BIB.A.find(x=>x[0]==bf.a);
- $('bib').innerHTML=`<h1>Biblioteca</h1><p class="sub">${all.length} vídeos con mi explicación, apuntes por tema y tu progreso. Todo se guarda en tu navegador.</p>
+ root.innerHTML=`${id==='bib'?'<h1>Biblioteca</h1>':''}<p class="sub">${all.length} vídeos con mi explicación, apuntes por tema y tu progreso. Todo se guarda en tu navegador.</p>
  <div class="card"><div class="row"><div><div class="big">${seen}/${all.length}</div><div class="lbl">vídeos vistos · ${pct}%</div></div><div style="flex:3 1 220px"><div style="height:8px;background:var(--ln);border-radius:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--ok);transition:width .4s"></div></div></div></div></div>
- ${invHtml()}<div class="sec">Para hoy</div><div class="vids">${next.map(bcard).join('')||'<p class="note">¡Los has visto todos!</p>'}</div>
+ ${id==='bib'?invHtml():''}<div class="sec">Para hoy</div><div class="vids">${next.map(bcard).join('')||'<p class="note">¡Los has visto todos!</p>'}</div>
  <div class="sec">Todo el catálogo</div>
  <div class="chips"><button class="chip ${bf.a=='all'?'on':''}" data-ba="all">Todo (${all.length})</button>${BIB.A.map(x=>`<button class="chip ${bf.a==x[0]?'on':''}" data-ba="${x[0]}">${x[1]} (${all.filter(v=>v[1]==x[0]).length})</button>`).join('')}</div>
- <div class="row" style="margin-bottom:14px"><input type="text" id="bq" placeholder="Buscar…" value="${esc(bf.q)}"><div class="rp" style="flex:none">${[['all','Todos'],['todo','Pendientes'],['seen','Vistos'],['fav','Favoritos']].map(x=>`<button class="${bf.st==x[0]?'on':''}" data-bs="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+ <div class="row" style="margin-bottom:14px"><input type="text" data-bq placeholder="Buscar…" value="${esc(bf.q)}"><div class="rp" style="flex:none">${[['all','Todos'],['todo','Pendientes'],['seen','Vistos'],['fav','Favoritos']].map(x=>`<button class="${bf.st==x[0]?'on':''}" data-bs="${x[0]}">${x[1]}</button>`).join('')}</div></div>
  ${ar?`<div class="card" style="margin-bottom:14px"><b>${ar[1]}</b> <span class="lbl">${esc(ar[2])}</span><details open style="margin-top:8px"><summary class="lbl" style="cursor:pointer">Apuntes clave</summary><ul style="margin:8px 0 0;padding-left:18px">${ar[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p style="margin:10px 0 0"><b style="font-size:14px">Qué practicar:</b> ${esc(ar[4])}</p></div>`:''}
  <div class="vids">${list.map(bcard).join('')||'<p class="note">Nada con ese filtro.</p>'}</div>
  <p class="note">Las explicaciones son mías y se basan en el título y el tema de cada vídeo: no los he visto enteros ni incluyo transcripciones. Son vídeos de terceros; comprueba que la versión de la herramienta coincide con la tuya.</p>`;
- document.querySelectorAll('#bib [data-ba]').forEach(x=>x.onclick=()=>{bf.a=x.dataset.ba;bib()});
- document.querySelectorAll('#bib [data-bs]').forEach(x=>x.onclick=()=>{bf.st=x.dataset.bs;bib()});
- const q=$('bq');q.oninput=()=>{bf.q=q.value;const p=q.selectionStart;bib();const n=$('bq');n.focus();n.setSelectionRange(p,p)};
- document.querySelectorAll('#bib [data-bseen]').forEach(x=>x.onchange=()=>{bs().seen[x.dataset.bseen]=x.checked;save();bib()});
- document.querySelectorAll('#bib [data-bfav]').forEach(x=>x.onclick=()=>{const k=x.dataset.bfav;bs().fav[k]=!bs().fav[k];if(bs().fav[k]){const v=BIB.V.find(y=>y[0]==k);queueLike({id:'bib:'+k,tipo:'me gusta',titulo:v[3],texto:v[5],url:'https://www.youtube.com/watch?v='+k,origen:'Biblioteca'})}save();bib()});
- document.querySelectorAll('#bib [data-bnote]').forEach(x=>x.oninput=()=>{bs().note[x.dataset.bnote]=x.value;save()});
- document.querySelectorAll('#bib [data-play]').forEach(b=>b.onclick=()=>{const id=b.dataset.play;b.outerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`})}
+ root.querySelectorAll('[data-ba]').forEach(x=>x.onclick=()=>{bf.a=x.dataset.ba;bib(id)});
+ root.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{bf.st=x.dataset.bs;bib(id)});
+ const q=root.querySelector('[data-bq]');q.oninput=()=>{bf.q=q.value;const p=q.selectionStart;bib(id);const n=root.querySelector('[data-bq]');n.focus();n.setSelectionRange(p,p)};
+ root.querySelectorAll('[data-bseen]').forEach(x=>x.onchange=()=>{bs().seen[x.dataset.bseen]=x.checked;save();bib(id)});
+ root.querySelectorAll('[data-bfav]').forEach(x=>x.onclick=()=>{const k=x.dataset.bfav;bs().fav[k]=!bs().fav[k];if(bs().fav[k]){const v=BIB.V.find(y=>y[0]==k);queueLike({id:'bib:'+k,tipo:'me gusta',titulo:v[3],texto:v[5],url:'https://www.youtube.com/watch?v='+k,origen:'Biblioteca'})}save();bib(id)});
+ root.querySelectorAll('[data-bnote]').forEach(x=>x.oninput=()=>{bs().note[x.dataset.bnote]=x.value;save()});
+ root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const id=b.dataset.play;b.outerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`})}
 
 /* ===== Descargas ===== */
 let DL={ok:null,items:[]};const hasApp=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dl);

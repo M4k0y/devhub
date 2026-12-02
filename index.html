@@ -129,6 +129,16 @@ pre,code{font-family:var(--mono)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hide{display:none}
 @media(max-width:560px){h1{font-size:26px}}
+
+/* ===== Mejoras diarias ===== */
+.heat.h12{grid-template-columns:none;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;width:max-content;max-width:100%;overflow-x:auto}
+.heat.h12 i{aspect-ratio:auto;width:14px;height:14px}
+.pbar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin:8px 0}.pbar>div{height:100%;background:var(--ok);transition:width .4s}
+.quote{border-left:3px solid var(--ok);padding:6px 14px;color:var(--mu);font-style:italic}
+.pom{font:600 34px var(--mono);letter-spacing:-1px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px}
+.tg{color:var(--ac);cursor:pointer;font-family:var(--mono);font-size:12px}
+@media(pointer:coarse){.tab,.bt,.chip,.rp button{min-height:44px}.bt.x{min-width:44px}}
 </style>
 <header><div class="bar"><b>Dev Hub</b>
 <div class="grp">Aprender</div>
@@ -231,23 +241,24 @@ function streak(){let n=0,d=new Date(today());if(!S.ex[today()])d.setDate(d.getD
 function hoy(){
  const done=WEEKS.filter((_,i)=>S.w[i]).length, pub=S.tools.filter(t=>t.s==2).length,
  tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
- let heat='';for(let i=27;i>=0;i--){const d=new Date(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[d.toISOString().slice(0,10)]?'on':''}" title="${d.toISOString().slice(0,10)}"></i>`}
+ let heat='';for(let i=83;i>=0;i--){const d=new Date(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[d.toISOString().slice(0,10)]?'on':''}" title="${d.toISOString().slice(0,10)}"></i>`}
  $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p>
  <div class="grid">
- <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos</div></div>
+ <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos · mejor ${bestStreak()}</div></div>
  <div class="card"><div class="big">${done}/${WEEKS.length}</div><div class="lbl">bloques de la ruta</div></div>
  <div class="card"><div class="big">${pub}</div><div class="lbl">herramientas publicadas</div></div>
  <div class="card"><div class="big">${tot.toFixed(0)} €</div><div class="lbl">ingresos reales apuntados</div></div></div>
+ ${hoyExtra()}
  <div class="card" style="margin-top:14px"><b>¿Has estudiado o construido algo hoy?</b>
  <div class="row" style="margin-top:10px"><input id="hn" type="text" placeholder="Qué has hecho (una línea)"><button class="bt" id="hb">Marcar el día</button></div>
- <div class="heat">${heat}</div><div class="note">Últimos 28 días. Solo se ve aquí, en tu navegador.</div></div>
+ <div class="heat h12">${heat}</div><div class="note">Últimas 12 semanas. Solo se ve aquí, en tu navegador.</div></div>
 
  <div class="card" style="margin-top:14px" id="qd"><b>Quiz del día</b>${(()=>{const all=MODS.flatMap((m,mi)=>m[4].map(q=>[mi,q]));const k=Math.abs(Math.floor(new Date(today()).getTime()/864e5))%all.length;const [mi,q]=all[k];window._qd=q;return `<span class="lbl" style="margin-left:8px">Módulo ${MODS[mi][0]} · ${esc(MODS[mi][1])}</span><p style="font-weight:600;margin:8px 0">${esc(q[0])}</p>${q[1].map((o,j)=>`<button class="bt g" style="display:block;width:100%;text-align:left;margin:5px 0" data-qd="${j}">${esc(o)}</button>`).join('')}<div id="qdr" class="lbl" style="margin-top:6px"></div>`})()}</div>
  <div class="card" style="margin-top:14px"><b>Novedades de la app</b>${CHANGELOG.slice(0,8).map(c=>`<div class="log"><span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}</div>
  <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa: tu app ya está construida. Enséñasela a alguien y planea la versión 2.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
  document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const q=window._qd,j=+b.dataset.qd;document.querySelectorAll('[data-qd]').forEach((x,k)=>{x.disabled=true;if(k==q[2])x.style.cssText+=';border-color:var(--ok);color:var(--ok)';else if(k==j)x.style.cssText+=';border-color:#ff453a;color:#ff453a'});$('qdr').textContent=(j==q[2]?'✔ Correcto. ':'✕ No era esa. ')+q[3]});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;try{localStorage['devhub.tab']=cur}catch(e){}render()});
- $('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render()}}
+ hoyWire();$('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render()}}
 function pn(){return (S.proj&&S.proj.name)||'tu app'}
 function fill(t){return String(t).replace(/\{n\}/g,pn())}
 let qm=-1,qi=0,qs=0,qa=null;
@@ -289,12 +300,23 @@ function herr(){
  $('tb').onclick=()=>{const n=$('tn').value.trim();if(!n)return;S.tools.push({n,d:$('td').value.trim(),s:0});save();render()};
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.tools[b.dataset.m].s+=+b.dataset.d;save();render()});
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar esta herramienta?')){S.tools.splice(b.dataset.r,1);save();render()}})}
+let lf='';
+function logTags(t){return [...new Set((String(t).match(/#[\p{L}\d_-]+/gu)||[]).map(x=>x.toLowerCase()))]}
+function logMd(){return '# Diario Dev Hub\n\n'+S.logs.map(l=>'## '+l.d+'\n\n'+l.t+'\n').join('\n')}
 function log(){
- $('log').innerHTML=`<h1>Diario</h1><p class="sub">Qué hice, qué aprendí, siguiente paso.</p>
- <div class="card"><textarea id="ln" placeholder="Hoy he..."></textarea><div style="margin-top:10px"><button class="bt" id="lb">Guardar entrada</button></div></div>
- <div class="card" style="margin-top:14px">${S.logs.length?S.logs.map((l,i)=>`<div class="log"><span class="lbl">${l.d}</span><div>${esc(l.t)}</div><button class="bt x" data-l="${i}">Borrar</button></div>`).join(''):'<span class="lbl">Aún no hay entradas.</span>'}</div>`;
+ const all=[...new Set(S.logs.flatMap(l=>logTags(l.t)))].sort();
+ const rows=S.logs.map((l,i)=>[l,i]).filter(([l])=>!lf||logTags(l.t).includes(lf));
+ $('log').innerHTML=`<h1>Diario</h1><p class="sub">Qué hice, qué aprendí, siguiente paso. Añade #etiquetas para filtrar luego.</p>
+ <div class="card"><textarea id="ln" aria-label="Nueva entrada del diario" placeholder="Hoy he... (usa #etiquetas)"></textarea><div class="row" style="margin-top:10px"><button class="bt" id="lb">Guardar entrada</button><button class="bt g" id="lt">Usar plantilla</button></div></div>
+ ${all.length?`<div class="chips" style="margin-top:14px"><button class="chip ${lf?'':'on'}" data-lf="">Todas</button>${all.map(t=>`<button class="chip ${lf==t?'on':''}" data-lf="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+ <div class="card" style="margin-top:14px">${rows.length?rows.map(([l,i])=>`<div class="log"><span class="lbl">${l.d}</span><div style="white-space:pre-wrap">${esc(l.t).replace(/#[\p{L}\d_-]+/gu,m=>`<span class="tg" data-lf="${m.toLowerCase()}">${m}</span>`)}</div><button class="bt x" data-l="${i}" aria-label="Borrar entrada">Borrar</button></div>`).join(''):'<span class="lbl">'+(S.logs.length?'Ninguna entrada con esa etiqueta.':'Aún no hay entradas.')+'</span>'}</div>
+ ${S.logs.length?`<div class="row" style="margin-top:14px"><button class="bt g" id="lc">Copiar como Markdown</button><button class="bt g" id="ld">Descargar .md</button></div><p class="note">Pensado para pegarlo en Obsidian.</p>`:''}`;
  $('lb').onclick=()=>{const t=$('ln').value.trim();if(!t)return;S.logs.unshift({d:today(),t});save();render()};
- document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.logs.splice(b.dataset.l,1);save();render()})}
+ $('lt').onclick=()=>{const a=$('ln');if(!a.value.trim())a.value='Hice: \nAprendí: \nSiguiente paso: \n#';a.focus()};
+ document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{lf=(lf==b.dataset.lf?'':b.dataset.lf);render()});
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.logs.splice(b.dataset.l,1);save();render()});
+ if($('lc')){$('lc').onclick=()=>{navigator.clipboard.writeText(logMd()).then(()=>{$('lc').textContent='Copiado ✓'}).catch(()=>window.prompt('Copia el diario:',logMd()))};
+  $('ld').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([logMd()],{type:'text/markdown'}));a.download='diario-devhub-'+today()+'.md';a.click()}}}
 function ing(){
  const tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
  $('ing').innerHTML=`<h1>Ingresos</h1><p class="sub">Solo dinero que ha entrado de verdad. Total: <b>${tot.toFixed(2)} €</b>. Nada de previsiones.</p>
@@ -610,6 +632,37 @@ function dl(){const app=hasApp();
  const add=()=>{const u=$('dlu').value.trim();if(!/^(https?:\/\/|ftp:\/\/|magnet:\?)/i.test(u)){$('dlu').style.borderColor='#d29922';return}
   if(app){dlSend({a:'add',u});$('dlu').value='';$('dlu').style.borderColor=''}else if(/^https?:/i.test(u)){window.open(u,'_blank','noopener')}};
  instList();$('dla').onclick=add;$('dlu').onkeydown=e=>{if(e.key=='Enter')add()};$('dlf').onclick=()=>dlSend({a:'folder'});dlList()}
+
+/* ===== Mejoras diarias: Hoy ===== */
+const FRASES=['Un programa pequeño que funciona vale más que uno enorme a medias.','Lee el mensaje de error: casi siempre te dice dónde mirar.','Haz que funcione, luego que sea limpio, luego que sea rápido.','Un commit pequeño hoy ahorra una hora de dudas mañana.','Si no puedes explicarlo en una frase, aún no lo has entendido.','Nombrar bien las cosas es la mitad del trabajo.','Los bugs no se esconden: solo esperan a que los reproduzcas.','Termina la versión fea; pulirla es mucho más fácil que empezarla.','Probar una idea en 10 líneas es mejor que debatirla una hora.','Borrar código también es avanzar.','Copiar y pegar sin leer es pedir un fallo a plazos.','Un README claro es un regalo para tu yo del futuro.','Aprendes más arreglando tu propio fallo que viendo otro tutorial.','Divide el problema hasta que cada trozo sea obvio.','La consola es tu amiga: imprime, mira, entiende.','No hace falta saberlo todo: hace falta saber buscar y probar.','Un test pequeño vale más que mil «creo que funciona».','Cambia una sola cosa cada vez y sabrás qué la rompió.','Constancia de 30 minutos al día gana a un maratón al mes.','Publicar algo imperfecto enseña más que perfeccionarlo en privado.','Antes de añadir una función, pregúntate quién la va a usar.','Los comentarios explican el porqué; el código ya dice el qué.','Git es tu botón de deshacer: úsalo sin miedo.','Un error no es un fracaso: es una pista.','Si dos cosas se parecen mucho, quizá sean una función.','Cuida los datos de otros como cuidarías los tuyos.','Nunca subas claves ni contraseñas, ni «solo un momento».','Lo simple que entiendes supera a lo sofisticado que no.','Descansa: muchos bugs se resuelven en la ducha.','Hoy un paso pequeño; mañana otro. Así se construyen las apps.'];
+function bestStreak(){const ks=Object.keys(S.ex).filter(k=>S.ex[k]).sort();let b=0,c=0,p=null;ks.forEach(k=>{const t=new Date(k+'T00:00:00Z').getTime();c=(p!==null&&t-p===864e5)?c+1:1;p=t;if(c>b)b=c});return b}
+const PO={end:0,t:null,done:false};
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function pomLeft(){return PO.end?Math.max(0,Math.round((PO.end-Date.now())/1000)):1500}
+function pomWeek(){let n=0;const d=new Date(today());for(let i=0;i<7;i++){n+=((S.pomo||{})[d.toISOString().slice(0,10)]||0);d.setDate(d.getDate()-1)}return n}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.08;o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}}
+function pomTick(){const l=pomLeft(),el=document.getElementById('pomt');if(el)el.textContent=mmss(l);document.title=PO.end?'⏱ '+mmss(l)+' · Dev Hub':'Dev Hub';
+ if(PO.end&&l<=0){clearInterval(PO.t);PO.t=null;PO.end=0;PO.done=true;S.pomo=S.pomo||{};S.pomo[today()]=(S.pomo[today()]||0)+1;save();document.title='Dev Hub';beep();if(cur=='hoy')render();else alert('Pomodoro terminado. Descansa 5 minutos.')}}
+function hoyExtra(){
+ const dn=MODS.filter((_,i)=>S.w[i]).length,T=S.tasks||{},td=Object.values(T).reduce((a,x)=>a+(x||[]).filter(Boolean).length,0),tt=MODS.reduce((a,m)=>a+m[3].length,0);
+ const G=(S.goal&&S.goal.d==today())?S.goal:{d:today(),t:'',ok:false};
+ const running=!!PO.end,pc=(S.pomo||{})[today()]||0,pw=pomWeek();
+ const fr=FRASES[Math.floor(new Date(today()).getTime()/864e5)%FRASES.length];
+ return `<div class="card quote" style="margin-top:14px"><span class="lbl">Frase del día</span><div>${esc(fr)}</div></div>
+ <div class="two"><div class="card"><b>Objetivo de hoy</b>
+  <input id="gt" type="text" maxlength="120" aria-label="Objetivo de hoy" placeholder="Qué quieres dejar hecho hoy" value="${esc(G.t)}" style="margin:8px 0">
+  <label class="row" style="gap:8px"><input type="checkbox" id="gk" aria-label="Objetivo cumplido" ${G.ok?'checked':''} style="width:20px;height:20px;flex:none"><span class="lbl">${G.ok?'¡Hecho! Buen trabajo.':'Marcar como hecho'}</span></label></div>
+ <div class="card"><b>Pomodoro de 25 min</b><div class="pom" id="pomt" aria-live="off">${mmss(pomLeft())}</div>
+  <div class="row" style="margin-top:6px"><button class="bt" id="pgo">${running?'Parar':'Empezar'}</button><span class="lbl" style="flex:1 1 100%">${PO.done?'¡Terminado! Descansa 5 minutos. ':''}Hoy: ${pc} · últimos 7 días: ${pw} (${pw*25} min)</span></div></div></div>
+ <div class="card" style="margin-top:14px"><b>Progreso de la ruta</b> <span class="lbl">· ${dn}/${MODS.length} módulos · ${td}/${tt} tareas</span>
+  <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tt}" aria-valuenow="${td}"><div style="width:${tt?Math.round(td/tt*100):0}%"></div></div></div>`}
+function hoyWire(){
+ const g=()=>{S.goal=(S.goal&&S.goal.d==today())?S.goal:{d:today(),t:'',ok:false};return S.goal};
+ const gt=$('gt');if(!gt)return;
+ gt.onchange=()=>{g().t=gt.value.trim();save()};
+ $('gk').onchange=()=>{g().t=gt.value.trim();g().ok=$('gk').checked;save();render()};
+ $('pgo').onclick=()=>{if(PO.end){clearInterval(PO.t);PO.t=null;PO.end=0;document.title='Dev Hub'}else{PO.done=false;PO.end=Date.now()+1500e3;PO.t=setInterval(pomTick,1000)}render()}}
+
 const V={hoy,ruta,apr,bib,dl,muro,tal,cer,asi,ins,herr,log,ing,mas};let cur=(()=>{try{const c=localStorage['devhub.tab'];return c&&c in {hoy:1,ruta:1,apr:1,bib:1,dl:1,muro:1,tal:1,cer:1,asi:1,ins:1,herr:1,log:1,ing:1,mas:1}?c:'hoy'}catch(e){return 'hoy'}})();
 function render(){$('ns').classList.toggle('hide',!NOSTORE);Object.keys(V).forEach(k=>{$(k).classList.toggle('hide',k!=cur);if(k==cur)V[k]()});document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==cur))}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.v;try{localStorage['devhub.tab']=cur}catch(e){}render()});

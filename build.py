@@ -23,7 +23,7 @@ back = [re.sub(r'\*\*|\*', '', re.sub(r'^\d+\.\s*', '', l)).strip()[:110] for l 
 data = {'taller': {'aprendizajes': apr, 'backlog': back}, 'built': datetime.date.today().isoformat(), 'vaultPath': str(VAULT), 'log': log, 'next': nxt[:8], 'notes': notes}
 
 html = (HERE / 'index.html').read_text(encoding='utf-8')
-new, n = re.subn(r'/\*VAULT\*/.*?/\*END\*/', lambda m: '/*VAULT*/const VAULT=' + json.dumps(data, ensure_ascii=False) + ';/*END*/', html, count=1, flags=re.S)
+new, n = re.subn(r'/\*VAULT\*/.*?/\*END\*/', lambda m: '/*VAULT*/const VAULT=' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + ';/*END*/', html, count=1, flags=re.S)
 assert n == 1, 'marcador VAULT no encontrado'
 for dest in (pathlib.Path.home() / 'Desktop' / 'DevHub.html', DH / 'App' / 'DevHub.html'):
     dest.parent.mkdir(parents=True, exist_ok=True)

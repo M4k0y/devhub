@@ -157,6 +157,7 @@ kbd{font:12px var(--mono);border:1px solid var(--ln);border-bottom-width:2px;bor
 .wkg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
 .fc{text-align:center;padding:28px 18px}.fct{font:600 26px var(--mono);letter-spacing:-.5px;margin:10px 0 16px;overflow-wrap:anywhere}
 .cmpg{display:grid;grid-template-columns:minmax(80px,.8fr) 1fr 1fr;gap:8px 10px;font-size:14px;align-items:baseline}.cmpg>*{min-width:0;overflow-wrap:anywhere}.cmpg .cw{color:var(--ok);font-weight:600}
+.fcs{margin:-4px 0 12px;font-size:13px}#hoy.focus .sec{display:none}.ejd{display:flex;gap:6px;margin-top:10px}.ejd span{width:28px;height:28px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font:600 12px var(--mono);color:var(--mu)}.ejd .on{background:var(--ok);border-color:var(--ok);color:#fff}.ejd .cur{border-color:var(--ac);color:var(--ac)}.ejp{border-left:3px solid var(--ac)}
 .nw{display:inline-block;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.5px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 7px;margin-right:4px;vertical-align:1px}
 .ql{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ql a{border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font:13px var(--mono);color:var(--fg);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}.ql a:hover{border-color:var(--ac);text-decoration:none}
 .lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:10px}.lg>div{border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;font-size:13px;opacity:.5}.lg>div.on{opacity:1;border-color:color-mix(in srgb,var(--ok) 55%,var(--ln));background:color-mix(in srgb,var(--ok) 8%,transparent)}.lg small{display:block;color:var(--mu);font-size:11px}
@@ -257,18 +258,18 @@ function load(){try{S=JSON.parse(localStorage[K])}catch(e){}
  if(!S||!S.w){S={w:{},tools:IDEAS.map(i=>({n:i[0],d:i[1],s:0})),logs:[],inc:[],ex:{}}}}
 let NOSTORE=false;function save(){try{localStorage[K]=JSON.stringify(S)}catch(e){NOSTORE=true}}
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dAt=s=>new Date(s+'T12:00'),today=()=>ds(new Date());
 function greet(){const h=new Date().getHours();return h<6?'Buenas noches':h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches'}
 function monthDays(){const m=today().slice(0,7);return Object.keys(S.ex).filter(d=>d.startsWith(m)&&S.ex[d]).length}
 function obs(path){return 'obsidian://open?path='+encodeURIComponent(path)}
-function day(){return Math.floor((new Date(today())-new Date(START))/864e5)+1}
-function streak(){let n=0,d=new Date(today());if(!S.ex[today()])d.setDate(d.getDate()-1);
- while(S.ex[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}return n}
+function day(){return Math.floor((dAt(today())-new Date(START))/864e5)+1}
+function streak(){let n=0,d=dAt(today());if(!S.ex[today()])d.setDate(d.getDate()-1);
+ while(S.ex[ds(d).slice(0,10)]){n++;d.setDate(d.getDate()-1)}return n}
 function hoy(){
  const done=WEEKS.filter((_,i)=>S.w[i]).length, pub=S.tools.filter(t=>t.s==2).length,
  tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
- let heat='';for(let i=83;i>=0;i--){const d=new Date(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[d.toISOString().slice(0,10)]?'on':''}" title="${d.toISOString().slice(0,10)}"></i>`}
- $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p>
+ let heat='';for(let i=83;i>=0;i--){const d=dAt(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[ds(d).slice(0,10)]?'on':''}" title="${ds(d).slice(0,10)}"></i>`}
+ $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p><button class="bt g fcs" id="fcs" aria-pressed="${!!(S.pref||{}).focus}">${(S.pref||{}).focus?'◉ Modo enfoque · ver todo':'○ Modo enfoque'}</button>
  <div class="grid">
  <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos · mejor ${bestStreak()}</div></div>
  <div class="card"><div class="big">${done}/${WEEKS.length}</div><div class="lbl">bloques de la ruta</div></div>
@@ -279,10 +280,10 @@ function hoy(){
  <div class="row" style="margin-top:10px"><input id="hn" type="text" placeholder="Qué has hecho (una línea)"><button class="bt" id="hb">Marcar el día</button></div>
  <div class="heat h12">${heat}</div><div class="note">Últimas 12 semanas. Solo se ve aquí, en tu navegador.</div></div>
 
- <div class="card" style="margin-top:14px" id="qd"><b>Quiz del día</b>${qdHtml()}</div>
- <div class="card" style="margin-top:14px"><b>Novedades de la app</b>${(()=>{const n=CHANGELOG.filter(c=>c[0]>CLSEEN&&!/^Hoy:/.test(c[1])).length;return n?` <span class="lbl">· ${n} nueva${n==1?'':'s'} desde tu última visita</span>`:''})()}${CHANGELOG.slice(0,8).map(c=>`<div class="log">${c[0]>CLSEEN?'<span class="nw">nuevo</span>':''}<span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}<button class="bt g" id="clall" style="margin-top:8px">Ver todas (${CHANGELOG.length})</button></div>
- <div class="card" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa: tu app ya está construida. Enséñasela a alguien y planea la versión 2.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
- qdWire();
+ <div class="card sec" style="margin-top:14px" id="qd"><b>Quiz del día</b>${qdHtml()}</div>
+ <div class="card sec" style="margin-top:14px"><b>Novedades de la app</b>${(()=>{const n=CHANGELOG.filter(c=>c[0]>CLSEEN&&!/^Hoy:/.test(c[1])).length;return n?` <span class="lbl">· ${n} nueva${n==1?'':'s'} desde tu última visita</span>`:''})()}${CHANGELOG.slice(0,8).map(c=>`<div class="log">${c[0]>CLSEEN?'<span class="nw">nuevo</span>':''}<span class="lbl">${esc(c[0])}</span> ${esc(c[1])}</div>`).join('')}<button class="bt g" id="clall" style="margin-top:8px">Ver todas (${CHANGELOG.length})</button></div>
+ <div class="card sec" style="margin-top:14px"><b>Siguiente paso</b><p class="sub" style="margin:6px 0 0">${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);return i<0?'Ruta completa: tu app ya está construida. Enséñasela a alguien y planea la versión 2.':`Bloque ${WEEKS[i][0]}: ${WEEKS[i][1]}. ${WEEKS[i][2]}`})()}</p>${(()=>{const i=WEEKS.findIndex((_,i)=>!S.w[i]);if(i<0)return '';const id=BLOCKVID[i];const v=VID[id];return `<div class="nxt" style="margin-top:12px"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></a><div><b style="font-size:14px">${esc(v[0])}</b><div class="lbl">${esc(v[1])}</div><button class="bt g" style="margin-top:8px" data-go="apr">Ver lecciones</button></div></div>`})()}</div>`;
+ qdWire();$('hoy').classList.toggle('focus',!!(S.pref||{}).focus);$('fcs').onclick=()=>{setPref('focus',(S.pref||{}).focus?0:1);render();toast((S.pref||{}).focus?'Modo enfoque: solo lo de hoy':'Vista completa')};n17();
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;try{localStorage['devhub.tab']=cur}catch(e){}render()});
  hoyWire();$('hb').onclick=()=>{const t=$('hn').value.trim();if(!t){$('hn').focus();return}S.ex[today()]=1;S.logs.unshift({d:today(),t});save();render();toast('✓ Día marcado · racha de '+streak()+(streak()==1?' día':' días'))}}
 function pn(){return (S.proj&&S.proj.name)||'tu app'}
@@ -322,7 +323,7 @@ function ruta(){
  document.querySelectorAll('[data-qclose]').forEach(b=>b.onclick=()=>{qm=-1;render()})}
 const CHK=['README claro (qué es y cómo se usa)','Licencia añadida','Sin claves ni datos personales','Probado con 2 casos o un test','Instrucciones de instalación','Publicado en GitHub'];
 function toolExtra(t,i){const ck=t.ck||[],n=CHK.filter((_,k)=>ck[k]).length;let due='';
- if(t.due){const d=Math.round((new Date(t.due)-new Date(today()))/864e5);due=` · <span style="color:${d<0?'#d29922':'var(--mu)'}">${d<0?'vencida hace '+(-d)+' d':d==0?'vence hoy':'vence en '+d+' d'}</span>`}
+ if(t.due){const d=Math.round((dAt(t.due)-dAt(today()))/864e5);due=` · <span style="color:${d<0?'#d29922':'var(--mu)'}">${d<0?'vencida hace '+(-d)+' d':d==0?'vence hoy':'vence en '+d+' d'}</span>`}
  return `<details style="margin:0 0 8px"><summary class="lbl" style="cursor:pointer">Listo para publicar: ${n}/${CHK.length}${due}</summary>
  <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${CHK.length}" aria-valuenow="${n}"><div style="width:${Math.round(n/CHK.length*100)}%"></div></div>
  ${CHK.map((c,k)=>`<label class="row" style="gap:8px;margin:2px 0"><input type="checkbox" data-ck="${i}:${k}" ${ck[k]?'checked':''} style="width:18px;height:18px;flex:none"><span style="font-size:13px">${esc(c)}</span></label>`).join('')}
@@ -356,7 +357,7 @@ function errHtml(){const E=S.errs||[];return `<div class="sec">Errores aprendido
 function log(){
  const all=[...new Set(S.logs.flatMap(l=>logTags(l.t)))].sort();
  const rows=S.logs.map((l,i)=>[l,i]).filter(([l])=>(!lf||logTags(l.t).includes(lf))&&(!lq||l.t.toLowerCase().includes(lq.toLowerCase())));
- const w7=new Date(today());w7.setDate(w7.getDate()-6);const wk=S.logs.filter(l=>l.d>=w7.toISOString().slice(0,10)),wd=new Set(wk.map(l=>l.d)).size,tc={};wk.forEach(l=>logTags(l.t).forEach(t=>tc[t]=(tc[t]||0)+1));const tt3=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const w7=dAt(today());w7.setDate(w7.getDate()-6);const wk=S.logs.filter(l=>l.d>=ds(w7).slice(0,10)),wd=new Set(wk.map(l=>l.d)).size,tc={};wk.forEach(l=>logTags(l.t).forEach(t=>tc[t]=(tc[t]||0)+1));const tt3=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
  $('log').innerHTML=`<h1>Diario</h1><p class="sub">Qué hice, qué aprendí, siguiente paso. Añade #etiquetas para filtrar luego.</p>
  <div class="grid" style="margin-bottom:14px"><div class="card"><div class="big">${wk.length}</div><div class="lbl">entradas en los últimos 7 días</div></div><div class="card"><div class="big">${wd}/7</div><div class="lbl">días con entrada esta semana</div></div><div class="card"><div class="big">${(S.errs||[]).length}</div><div class="lbl">errores aprendidos</div></div></div>
  ${tt3.length?`<p class="lbl" style="margin:-4px 0 14px">Lo que más has trabajado esta semana: ${tt3.map(t=>`<span class="tg" data-lf="${esc(t)}">${esc(t)}</span>`).join(' · ')}</p>`:''}
@@ -380,7 +381,7 @@ function log(){
  if($('lc')){$('lc').onclick=()=>{navigator.clipboard.writeText(logMd()).then(()=>{$('lc').textContent='Copiado ✓'}).catch(()=>window.prompt('Copia el diario:',logMd()))};
   $('ld').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([logMd()],{type:'text/markdown'}));a.download='diario-devhub-'+today()+'.md';a.click()}}}
 function incExtra(){const m={};S.inc.forEach(x=>{const k=String(x.d).slice(0,7);m[k]=(m[k]||0)+Number(x.a||0)});
- const ks=[];const d=new Date(today().slice(0,7)+'-15');for(let i=5;i>=0;i--){const e=new Date(d);e.setMonth(d.getMonth()-i);ks.push(e.toISOString().slice(0,7))}
+ const ks=[];const d=new Date(today().slice(0,7)+'-15');for(let i=5;i>=0;i--){const e=new Date(d);e.setMonth(d.getMonth()-i);ks.push(ds(e).slice(0,7))}
  const mx=Math.max(1,...ks.map(k=>m[k]||0)),cm=today().slice(0,7),cur_=m[cm]||0,G=S.incGoal||0;
  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
  return `<div class="card" style="margin-top:14px"><b>Por meses</b> <span class="lbl">· solo lo que has apuntado</span>
@@ -399,13 +400,14 @@ function ing(){
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.inc.splice(b.dataset.x,1);save();render()})}
 function mas(){
  $('mas').innerHTML=`<h1>Datos</h1><p class="sub">Todo se guarda solo en este navegador. Haz copia de vez en cuando.</p>
- <div class="card"><div class="row"><button class="bt" id="ex">Exportar copia (.json)</button><button class="bt g" id="im">Importar copia</button><input id="fi" type="file" accept=".json" class="hide"></div>
+ <div class="card"><div class="row"><button class="bt" id="ex">Exportar copia (.json)</button><button class="bt g" id="im">Importar copia</button><input id="fi" type="file" accept=".json" class="hide"></div><div class="row" style="margin-top:10px"><button class="bt g" onclick="usoEx()">Exportar uso (solo contadores)</button></div><p class="note">El archivo de uso lleva días marcados, pomodoros, ejercicios y nº de entradas del diario por fecha. Sin texto del diario ni ingresos: sirve para que la revisión semanal mida si usas la app.</p>
  <div class="row" style="margin-top:12px"><button class="bt g" id="ie">Importar de la extensión</button><input id="fe" type="file" accept=".json" class="hide"></div>
  <p class="note" id="iem">Mezcla los repos que guardaste desde GitHub con la extensión (no borra nada de lo que ya tienes).</p>
  <div class="row" style="margin-top:12px"><button class="bt hide" id="inst">Instalar la app en este dispositivo</button></div>
  <p class="note">En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». En Android: menú de Chrome → «Instalar app».</p>
  <p class="note">Cerebro en Obsidian: carpeta outputs/alvaro-vault → Dev Hub/00 Cerebro Dev.</p></div>${dataHtml()}${prefHtml()}`;
  document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.pf.split(':');setPref(k,v);render()});
+ window.usoEx=()=>{const d={};const add=(k,f,v)=>{d[k]=d[k]||{marcado:0,pomodoros:0,ejercicios:0,diario:0};d[k][f]=v};Object.keys(S.ex).forEach(k=>S.ex[k]&&add(k,'marcado',1));Object.entries(S.pomo||{}).forEach(([k,v])=>add(k,'pomodoros',v));Object.entries((S.exc||{}).d||{}).forEach(([k,v])=>v&&add(k,'ejercicios',v));S.logs.forEach(l=>add(l.d,'diario',((d[l.d]||{}).diario||0)+1));const o={tipo:'devhub-uso',generado:today(),racha:streak(),mejorRacha:bestStreak(),ejerciciosResueltos:Object.keys(S.ejr||{}),dias:Object.fromEntries(Object.keys(d).sort().map(k=>[k,d[k]]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='devhub-uso-'+today()+'.json';a.click();toast('Descargado: solo contadores, sin texto ni ingresos')};
  $('ex').onclick=()=>{S.lastExport=today();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='devhub-'+today()+'.json';a.click()};
  if(dip)$('inst').classList.remove('hide');$('inst').onclick=()=>{if(dip){dip.prompt();dip=null;$('inst').classList.add('hide')}};
  $('ie').onclick=()=>$('fe').click();
@@ -426,7 +428,7 @@ const hhmm=t=>new Date(t).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digi
 function rlHtml(){const L=S.rl;if(!L||!L.reset||Date.now()>L.reset)return '';const low=L.rem<=5;return `<div class="${low?'warn':'note'}" style="margin:0 0 12px;padding:${low?'8px 12px':'0'}">${L.rem<=0?'⛔ Se agotó la API pública de GitHub':'API de GitHub: quedan '+L.rem+' de '+(L.lim||60)+' búsquedas'} · se renueva a las ${hhmm(L.reset)}${low?'. Lo ya cargado sigue disponible (caché de 1 h).':''}</div>`}
 const STOP=new Set('typescript javascript python rust swift java html css shell this that with from your for and the you are plugin tool tools your use using make built based into more than will have has can all any app apps open source free simple fast easy best github repo repository project projects which when what their they them also only just like'.split(' '));
 function likedWords(){const R=S.react||{},I=S.items||{};const c={};Object.keys(R).filter(n=>R[n]=='like'||R[n]=='idea'||R[n]=='have').forEach(n=>{const i=I[n]||{};((i.n||n).split('/').pop()+' '+(i.d||'')+' '+(i.l||'')).toLowerCase().split(/[^a-z0-9áéíóú+#]+/).forEach(w=>{if(w.length>3&&!STOP.has(w)&&!/^\d+$/.test(w))c[w]=(c[w]||0)+1})});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
-function queueLike(o){S.cola=S.cola||[];if(S.cola.some(c=>c.id==o.id))return;S.cola.push(Object.assign({estado:'nueva',fecha:new Date().toISOString().slice(0,10)},o));save();sendCola()}
+function queueLike(o){S.cola=S.cola||[];if(S.cola.some(c=>c.id==o.id))return;S.cola.push(Object.assign({estado:'nueva',fecha:today()},o));save();sendCola()}
 function sendCola(){try{window.webkit.messageHandlers.cola.postMessage(JSON.stringify(S.cola||[]))}catch(e){}}
 function react(n,v){
  S.react=S.react||{};
@@ -453,7 +455,7 @@ async function fetchTop(k){
 const hasInst=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.inst);
 function instKind(i){const n=i.n;if(i.k=='skills'||n=='anthropics/skills')return['skills',n];if(n=='nektos/act')return['brew','act'];if(/obsidian/i.test(n)||/obsidian/i.test(i.d||''))return['obs',n];return['web',n]}
 function requestInstall(k,n){window.webkit.messageHandlers.inst.postMessage({k,n})}
-window.instDone=r=>{S.inst=S.inst||{};S.inst[r.n]={ok:r.ok,t:r.tail,f:new Date().toISOString().slice(0,10)};if(r.ok){S.react=S.react||{};S.react[r.n]='have';if(r.n==='act')S.react['nektos/act']='have'}save();if(cur=='muro')render()};
+window.instDone=r=>{S.inst=S.inst||{};S.inst[r.n]={ok:r.ok,t:r.tail,f:today()};if(r.ok){S.react=S.react||{};S.react[r.n]='have';if(r.n==='act')S.react['nektos/act']='have'}save();if(cur=='muro')render()};
 function instHtml(i){const[k,n]=instKind(i),st=(S.inst||{})[i.n]||(S.inst||{})[n],e=esc(i.n);
  if(st&&st.ok)return `<div class="note" style="margin:0 0 8px">✔ Instalado el ${st.f}</div>`;
  const err=st&&!st.ok?`<div class="note" style="margin:0 0 6px;color:#d29922">No se pudo instalar: ${esc((st.t||'').slice(-120))}</div>`:'';
@@ -507,7 +509,7 @@ async function repoInfo(n){S.cache=S.cache||{};const c=S.cache['repo:'+n];if(c&&
  const j=await r.json(),d={n:j.full_name,s:j.stargazers_count,f:j.forks_count,i:j.open_issues_count,l:j.language||'—',lic:(j.license&&j.license.spdx_id&&j.license.spdx_id!='NOASSERTION')?j.license.spdx_id:'Sin licencia clara',p:(j.pushed_at||'').slice(0,10),c:(j.created_at||'').slice(0,10),a:!!j.archived,u:j.html_url,d:j.description||''};
  S.cache['repo:'+n]={t:Date.now(),d};save();return d}
 function openCompare(){const o=openOv(`<b>Comparar repos</b><div id="cmpr" style="margin-top:10px"><span class="lbl">Cargando de GitHub…</span></div><div style="margin-top:12px"><button class="bt g" id="cmpc">Cerrar</button></div>`);o.querySelector('#cmpc').onclick=closeOv;
- Promise.all(CMP.map(repoInfo)).then(([a,b])=>{const ago=s=>s?Math.round((new Date(today())-new Date(s))/864e5):null,act=s=>{const d=ago(s);return d===null?'—':d==0?'hoy':d<60?'hace '+d+' días':'hace '+Math.round(d/30)+' meses'};
+ Promise.all(CMP.map(repoInfo)).then(([a,b])=>{const ago=s=>s?Math.round((dAt(today())-new Date(s))/864e5):null,act=s=>{const d=ago(s);return d===null?'—':d==0?'hoy':d<60?'hace '+d+' días':'hace '+Math.round(d/30)+' meses'};
   const R=[['Estrellas',x=>x.s.toLocaleString('es')],['Forks',x=>x.f.toLocaleString('es')],['Issues abiertas',x=>x.i.toLocaleString('es')],['Lenguaje',x=>esc(x.l)],['Licencia',x=>esc(x.lic)],['Último push',x=>act(x.p)+(x.a?' · archivado':'')],['Creado',x=>esc(x.c)]];
   const best=(k,x,y)=>k=='Último push'?(x.p>y.p):k=='Estrellas'?x.s>y.s:false;
   o.querySelector('#cmpr').innerHTML=`<div class="cmpg"><span></span><b><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.n)}</a></b><b><a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(b.n)}</a></b>${R.map(r=>`<span class="lbl">${r[0]}</span><span${best(r[0],a,b)?' class="cw"':''}>${r[1](a)}</span><span${best(r[0],b,a)?' class="cw"':''}>${r[1](b)}</span>`).join('')}</div>
@@ -733,7 +735,7 @@ const BIB={A:[["fl", "🎹 FL Studio", "Producción en FL Studio 2026: del prime
 /* ===== Mis herramientas (inventario del Mac) ===== */
 const OBS_IDS={'Vinzent03/obsidian-git':'obsidian-git','blacksmithgu/obsidian-dataview':'dataview','brianpetro/obsidian-smart-connections':'smart-connections','logancyang/obsidian-copilot':'copilot','SilentVoid13/Templater':'templater-obsidian','obsidian-tasks-group/obsidian-tasks':'obsidian-tasks-plugin','community-archive/obsidian-kanban':'obsidian-kanban','ivan-lednev/obsidian-day-planner':'obsidian-day-planner','st3v3nmw/obsidian-spaced-repetition':'obsidian-spaced-repetition','YishenTu/claudian':'realclaudian'};
 let INV=null;
-window.invUpdate=d=>{INV=d;S.inst=S.inst||{};(d.instalado||[]).forEach(n=>{if(!S.inst[n])S.inst[n]={ok:true,f:new Date().toISOString().slice(0,10)}});save();if(cur=='bib')bib();if(cur=='muro')render()};
+window.invUpdate=d=>{INV=d;S.inst=S.inst||{};(d.instalado||[]).forEach(n=>{if(!S.inst[n])S.inst[n]={ok:true,f:today()}});save();if(cur=='bib')bib();if(cur=='muro')render()};
 function invHtml(){
  if(!INV)return `<div class="card"><b>Mis herramientas de IA</b><p class="note" style="margin:6px 0 0">${hasInst()?'Leyendo el inventario de tu Mac… (se actualiza cada pocos minutos)':'El recuento de skills, agentes y plugins se ve en la app de Mac «Dev Hub».'}</p></div>`;
  const sk=INV.skills,by=o=>sk.filter(x=>x.o==o).length,dh=sk.filter(x=>x.dh).length;
@@ -801,7 +803,7 @@ let INSR={};
 window.instProgress=e=>{const r=INSR[e.n]=INSR[e.n]||{n:e.n,pct:0,line:'',st:'run',ts:Date.now()};
  if(e.st=='start'){Object.assign(r,{k:e.k,cmd:e.cmd,st:'run',pct:0,line:'Empezando…',log:[],ts:Date.now()});cur='dl';try{localStorage['devhub.tab']='dl'}catch(x){}render()}
  else if(e.st=='run'){r.line=e.line||r.line;(r.log=r.log||[]).push(e.line||'');if(r.log.length>200)r.log.shift();if(e.pct>=0)r.pct=e.pct;else r.pct=Math.min(90,r.pct+2)}
- else if(e.st=='end'){r.st=e.ok?'ok':'err';setTimeout(()=>{if(cur=='ma')ma();const b=document.getElementById('apl');if(b)b.innerHTML=appsHtml();if(cur=='sk')sk()},50);S.inst=S.inst||{};S.inst[e.n]={ok:e.ok,t:e.tail||'',f:new Date().toISOString().slice(0,10)};save();r.pct=e.ok?100:r.pct;r.tail=e.tail||''}
+ else if(e.st=='end'){r.st=e.ok?'ok':'err';setTimeout(()=>{if(cur=='ma')ma();const b=document.getElementById('apl');if(b)b.innerHTML=appsHtml();if(cur=='sk')sk()},50);S.inst=S.inst||{};S.inst[e.n]={ok:e.ok,t:e.tail||'',f:today()};save();r.pct=e.ok?100:r.pct;r.tail=e.tail||''}
  instList();gbarUpd()};
 function gbarUpd(){const run=Object.values(INSR).filter(x=>x.st=='run');const bar=document.getElementById('gbar');if(!bar)return;if(run.length){bar.style.opacity=1;bar.firstChild.style.width=Math.max(8,run.reduce((a,x)=>a+x.pct,0)/run.length)+'%'}}
 function instList(){const el=document.getElementById('inl');if(!el)return;const a=Object.values(INSR).sort((x,y)=>y.ts-x.ts);
@@ -938,40 +940,51 @@ const PO={end:0,t:null,done:false,br:false,bd:false};
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function pomLeft(){return PO.end?Math.max(0,Math.round((PO.end-Date.now())/1000)):1500}
 function breakStart(){if(PO.end)return;PO.done=false;PO.bd=false;PO.br=true;PO.end=Date.now()+300e3;PO.t=setInterval(pomTick,1000);render()}
-function pomWeek(){let n=0;const d=new Date(today());for(let i=0;i<7;i++){n+=((S.pomo||{})[d.toISOString().slice(0,10)]||0);d.setDate(d.getDate()-1)}return n}
+function pomWeek(){let n=0;const d=dAt(today());for(let i=0;i<7;i++){n+=((S.pomo||{})[ds(d).slice(0,10)]||0);d.setDate(d.getDate()-1)}return n}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.08;o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}}
 function pomPct(){if(!PO.end)return 0;const tot=PO.br?300:1500;return Math.min(100,Math.round((tot-pomLeft())/tot*100))}
+function n17(){try{if(new Date().getHours()>=17&&!S.ex[today()]&&S.n17!==today()&&(S.pref||{}).notif&&'Notification' in window&&Notification.permission=='granted'){S.n17=today();save();notify('Aún no has marcado hoy','Cinco minutos cuentan: el ejercicio pendiente, una lección o una línea en el diario.')}}catch(e){}}
 function notify(t,b){try{if((S.pref||{}).notif&&'Notification' in window&&Notification.permission=='granted')new Notification(t,{body:b,icon:'icons/icon-192.png'})}catch(e){}}
 function pomTick(){const l=pomLeft(),el=document.getElementById('pomt');if(el)el.textContent=mmss(l);const pb=document.getElementById('pomb');if(pb)pb.style.width=pomPct()+'%';document.title=PO.end?(PO.br?'☕ ':'⏱ ')+mmss(l)+' · Dev Hub':'Dev Hub';
  if(PO.end&&l<=0&&PO.br){clearInterval(PO.t);PO.t=null;PO.end=0;PO.br=false;PO.bd=true;document.title='Dev Hub';beep();notify('Descanso terminado','¡A por el siguiente Pomodoro!');if(cur=='hoy')render();else alert('Descanso terminado. ¡A por el siguiente!');return}
  if(PO.end&&l<=0){clearInterval(PO.t);PO.t=null;PO.end=0;PO.done=true;S.pomo=S.pomo||{};S.pomo[today()]=(S.pomo[today()]||0)+1;save();document.title='Dev Hub';beep();notify('Pomodoro terminado','25 minutos hechos. Descansa 5 minutos.');if(cur=='hoy')render();else alert('Pomodoro terminado. Descansa 5 minutos.')}}
+const EJS=[['2026-12-01-tracklist-arrays',3,'Tracklist con arrays y objetos',5],['2026-12-03-lista-compra-objetos',4,'Lista de la compra para 3 (objetos)',6],['2026-12-04-catalogo-temas',5,'Catálogo de temas (strings y arrays)',8],['2026-12-05-caja-evento',6,'Caja de un evento (reduce, find, some)',8],['2026-12-06-calculadora-tempo',7,'Calculadora de tempo (funciones y closures)',11]];
+function ejHtml(){const D=S.ejr||{},n=EJS.filter(e=>D[e[0]]).length,e=EJS.find(x=>!D[x[0]]);
+ if(!e)return `<div class="card ejp" style="margin-top:14px"><b>Ejercicios de aprendiendo-js</b> <span class="lbl">· ${n}/${EJS.length} resueltos</span><p class="lbl" style="margin:6px 0 0">Todos resueltos. Cuando haya uno nuevo aparecerá aquí.</p></div>`;
+ const c='node ejercicios/'+e[0]+'.js';
+ return `<div class="card ejp" style="margin-top:14px"><b>Ejercicio pendiente</b> <span class="lbl">· ${n}/${EJS.length} resueltos · el más antiguo primero</span>
+ <div style="font-weight:600;margin-top:8px">${e[1]} · ${esc(e[2])}</div>
+ <div class="lbl" style="font-size:14px">En la carpeta <b>aprendiendo-js</b>, ejecútalo hasta ver <b>${e[3]} OK</b>. Sin mirar la solución: si te atascas, pide una pista.</div>
+ <pre style="margin:8px 0 6px"><code>${esc(c)}</code></pre>
+ <div class="row" style="gap:6px"><button class="bt g" style="flex:none" data-mc="${esc(c)}">Copiar comando</button><button class="bt" style="flex:none" id="ejok">Ya me da ${e[3]} OK</button><a class="bt g" style="flex:none" href="https://claude.ai/new?q=${encodeURIComponent('Estoy aprendiendo JavaScript. Dame UNA pista (sin la solución) para el ejercicio «'+e[2]+'» de mi repo aprendiendo-js. Te pego el error que me sale:')}" target="_blank" rel="noopener">Pedir una pista ↗</a></div>
+ <div class="ejd">${EJS.map(x=>`<span class="${D[x[0]]?'on':x===e?'cur':''}" title="${esc(x[2])}${D[x[0]]?' · resuelto el '+D[x[0]]:''}">${x[1]}</span>`).join('')}</div></div>`}
 function hoyExtra(){
  const dn=MODS.filter((_,i)=>S.w[i]).length,T=S.tasks||{},td=Object.values(T).reduce((a,x)=>a+(x||[]).filter(Boolean).length,0),tt=MODS.reduce((a,m)=>a+m[3].length,0);
  const G=(S.goal&&S.goal.d==today())?S.goal:{d:today(),t:'',ok:false};
  const running=!!PO.end,pc=(S.pomo||{})[today()]||0,pw=pomWeek();
- const fr=FRASES[Math.floor(new Date(today()).getTime()/864e5)%FRASES.length];
+ const fr=FRASES[Math.floor(dAt(today()).getTime()/864e5)%FRASES.length];
  const nd=Object.keys(S.ex).filter(k=>S.ex[k]).length,hasData=nd||S.logs.length;
- const ago=S.lastExport?Math.floor((new Date(today())-new Date(S.lastExport))/864e5):null;
+ const ago=S.lastExport?Math.floor((dAt(today())-new Date(S.lastExport))/864e5):null;
  const bk=hasData&&(ago===null||ago>=14)?`<div class="warn" style="margin-top:14px">${ago===null?'Aún no has exportado ninguna copia.':'Hace '+ago+' días que no exportas una copia.'} Todo vive solo en este navegador: <a href="#" data-go="mas">exporta una copia en Datos</a>.</div>`:'';
  const wl=!S.welcomed&&!hasData?`<div class="card" style="margin-top:14px"><b>Bienvenido a Dev Hub</b><ol class="lbl" style="margin:8px 0 10px;padding-left:20px;font-size:14px"><li>En <b>Ruta</b> elige qué app quieres crear.</li><li>Cada día marca aquí si has estudiado o construido algo.</li><li>En <b>Aprender</b> tienes lecciones, glosario y chuleta de Git.</li><li>Apunta lo que aprendes en el <b>Diario</b> y exporta una copia de vez en cuando.</li></ol><button class="bt" id="wok">Entendido</button> <span class="lbl">Pulsa <kbd>?</kbd> para ver los atajos.</span></div>`:'';
  const rem=new Date().getHours()>=17&&!S.ex[today()]?`<div class="warn" style="margin-top:14px">⏰ Aún no has marcado hoy. ${streak()?'Tu racha de '+streak()+(streak()==1?' día':' días')+' sigue viva si haces algo antes de medianoche.':'Cinco minutos cuentan: un ejercicio, una lección o una línea en el diario.'}</div>`:'';
- const pwd=[...Array(7)].map((_,k)=>{const d=new Date(today());d.setDate(d.getDate()-6+k);const s=d.toISOString().slice(0,10);return [s,(S.pomo||{})[s]||0]}),pmx=Math.max(1,...pwd.map(x=>x[1]));
- const E=S.exc||{n:0,d:{}},eh=E.d[today()]||0,ew=[...Array(7)].reduce((a,_,k)=>{const d=new Date(today());d.setDate(d.getDate()-k);return a+(E.d[d.toISOString().slice(0,10)]||0)},0);
+ const pwd=[...Array(7)].map((_,k)=>{const d=dAt(today());d.setDate(d.getDate()-6+k);const s=ds(d).slice(0,10);return [s,(S.pomo||{})[s]||0]}),pmx=Math.max(1,...pwd.map(x=>x[1]));
+ const E=S.exc||{n:0,d:{}},eh=E.d[today()]||0,ew=[...Array(7)].reduce((a,_,k)=>{const d=dAt(today());d.setDate(d.getDate()-k);return a+(E.d[ds(d).slice(0,10)]||0)},0);
  const QL=[['GitHub','https://github.com/M4k0y'],['devhub','https://github.com/M4k0y/devhub'],['gh-resumen','https://github.com/M4k0y/gh-resumen'],['aprendiendo-js','https://github.com/M4k0y/aprendiendo-js'],['claude.ai','https://claude.ai/new'],['chatgpt.com','https://chatgpt.com/']];
- return rem+bk+wl+`<div class="card quote" style="margin-top:14px"><span class="lbl">Frase del día</span><div>${esc(fr)}</div></div>
+ return rem+bk+wl+ejHtml()+`<div class="card quote sec" style="margin-top:14px"><span class="lbl">Frase del día</span><div>${esc(fr)}</div></div>
  <div class="two"><div class="card"><b>Objetivo de hoy</b>
   <input id="gt" type="text" maxlength="120" aria-label="Objetivo de hoy" placeholder="Qué quieres dejar hecho hoy" value="${esc(G.t)}" style="margin:8px 0">
   <label class="row" style="gap:8px"><input type="checkbox" id="gk" aria-label="Objetivo cumplido" ${G.ok?'checked':''} style="width:20px;height:20px;flex:none"><span class="lbl">${G.ok?'¡Hecho! Buen trabajo.':'Marcar como hecho'}</span></label></div>
  <div class="card"><b>${PO.br?'☕ Descanso de 5 min':'Pomodoro de 25 min'}</b><div class="pom" id="pomt" aria-live="off">${mmss(pomLeft())}</div><div class="pbar" style="margin:4px 0 2px"><div id="pomb" style="width:${pomPct()}%"></div></div>
   <div class="row" style="margin-top:6px"><button class="bt" id="pgo" style="flex:none">${running?'Parar':'Empezar'}</button>${running?'':`<button class="bt g" id="pbr" style="flex:none">☕ Descanso 5 min</button>`}<span class="lbl" style="flex:1 1 100%">${PO.done?'¡Terminado! Descansa 5 minutos. ':PO.bd?'Descanso terminado. ':''}Hoy: ${pc} · últimos 7 días: ${pw} (${pw*25} min)</span></div>
-  ${'Notification' in window?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="pnt" ${(S.pref||{}).notif&&Notification.permission=='granted'?'checked':''} style="width:18px;height:18px;flex:none"><span class="lbl">Aviso del sistema al terminar${Notification.permission=='denied'?' (bloqueado en el navegador)':''}</span></label>`:''}
+  ${'Notification' in window?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="pnt" ${(S.pref||{}).notif&&Notification.permission=='granted'?'checked':''} style="width:18px;height:18px;flex:none"><span class="lbl">Avisos del sistema: fin del Pomodoro y, si no has marcado el día, a las 17:00${Notification.permission=='denied'?' (bloqueado en el navegador)':''}</span></label>`:''}
   <div class="pw" aria-label="Pomodoros de los últimos 7 días">${pwd.map(x=>`<i class="${x[1]?'':'z'}" style="height:${Math.max(8,Math.round(x[1]/pmx*100))}%" title="${x[0]}: ${x[1]} pomodoro${x[1]==1?'':'s'}"></i>`).join('')}</div></div></div>
- <div class="card" style="margin-top:14px"><b>Progreso de la ruta</b> <span class="lbl">· ${dn}/${MODS.length} módulos · ${td}/${tt} tareas · día ${Math.min(Math.max(day(),1),84)} de 84${day()<84?', quedan '+(84-Math.max(day(),1))+' días':''}</span>
+ <div class="card sec" style="margin-top:14px"><b>Progreso de la ruta</b> <span class="lbl">· ${dn}/${MODS.length} módulos · ${td}/${tt} tareas · día ${Math.min(Math.max(day(),1),84)} de 84${day()<84?', quedan '+(84-Math.max(day(),1))+' días':''}</span>
   <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tt}" aria-valuenow="${td}"><div style="width:${tt?Math.round(td/tt*100):0}%"></div></div></div>
- ${weekHtml()}
- <div class="two">${todoHtml()}${minHtml()}</div>
- ${logrosHtml()}
- <div class="two"><div class="card"><b>Ejercicios hechos</b><div class="big" style="font-size:30px;margin-top:6px">${E.n}</div><div class="lbl">hoy ${eh} · últimos 7 días ${ew}</div>
+ <div class="sec">${weekHtml()}</div>
+ <div class="two">${todoHtml()}<div class="sec">${minHtml()}</div></div>
+ <div class="sec">${logrosHtml()}</div>
+ <div class="two sec"><div class="card"><b>Ejercicios hechos</b><div class="big" style="font-size:30px;margin-top:6px">${E.n}</div><div class="lbl">hoy ${eh} · últimos 7 días ${ew}</div>
   <div class="row" style="margin-top:10px"><button class="bt" id="exb">＋ Ejercicio hecho</button>${eh?'<button class="bt x" id="exu">Deshacer</button>':''}</div></div>
  <div class="card"><b>Enlaces rápidos</b><div class="ql">${QL.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}${VAULT.vaultPath?`<a href="${obs(VAULT.vaultPath+'/Dev Hub/00 Cerebro Dev.md')}">Obsidian ↗</a>`:''}</div></div></div>`}
 function tdState(){if(!S.todo||S.todo.d!=today()){const o=S.todo,prev=o&&o.d<today()?(o.it||[]).filter(x=>!x.ok).map(x=>x.t):[];S.todo={d:today(),it:[],prev}}return S.todo}
@@ -986,7 +999,7 @@ function todoWire(){const T=S.todo;if(!T)return;
  document.querySelectorAll('[data-tdr]').forEach(b=>b.onclick=e=>{e.preventDefault();T.it.splice(b.dataset.tdr,1);save();render()});
  if($('tdp'))$('tdp').onclick=e=>{e.preventDefault();T.prev.slice(0,8-T.it.length).forEach(t=>T.it.push({t,ok:false}));T.prev=[];save();render()};
  if($('tdx'))$('tdx').onclick=e=>{e.preventDefault();T.prev=[];save();render()}}
-function minHtml(){const k=Math.floor(new Date(today()).getTime()/864e5),g=GLOS[k%GLOS.length],c=CHEATS[(k*7+3)%CHEATS.length];
+function minHtml(){const k=Math.floor(dAt(today()).getTime()/864e5),g=GLOS[k%GLOS.length],c=CHEATS[(k*7+3)%CHEATS.length];
  return `<div class="card"><b>Aprende en 1 minuto</b><div class="lbl" style="margin-top:8px">Término del día</div><div style="font-weight:600">${esc(g[0])}</div><div class="lbl" style="font-size:14px">${esc(g[1])}</div>
  <div class="lbl" style="margin-top:12px">Comando del día · ${({gh:'GitHub CLI',npm:'npm'}[c[2]]||'Git')}</div><pre style="margin:4px 0"><code>${esc(c[0])}</code></pre><div class="row" style="gap:6px"><span class="lbl" style="flex:1 1 160px">${esc(c[1])}</span><button class="bt g" style="flex:none" data-mc="${esc(c[0])}">Copiar</button></div></div>`}
 function logros(){const nd=Object.keys(S.ex).filter(k=>S.ex[k]).length,bs=bestStreak(),po=Object.values(S.pomo||{}).reduce((a,b)=>a+b,0),ex=(S.exc||{}).n||0,
@@ -996,23 +1009,23 @@ function logros(){const nd=Object.keys(S.ex).filter(k=>S.ex[k]).length,bs=bestSt
  ['📘','5 lecciones','Marca 5 como vistas',ls>=5],['🎯','Quiz perfecto','3/3 en el quiz del día',qp],['🚀','Primera herramienta','Publica una',pub>=1],['📓','10 entradas','Escribe en el diario',lg>=10]]}
 function logrosHtml(){const L=logros(),n=L.filter(x=>x[3]).length;
  return `<div class="card" style="margin-top:14px"><b>Logros</b> <span class="lbl">· ${n} de ${L.length} · salen solo de lo que haces aquí</span><div class="lg">${L.map(x=>`<div class="${x[3]?'on':''}" title="${x[3]?'Conseguido':'Pendiente'}">${x[3]?x[0]:'🔒'} <b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div></div>`}
-function wkSum(off){const s=new Date(today());s.setDate(s.getDate()-off-6);const e=new Date(today());e.setDate(e.getDate()-off);const a=s.toISOString().slice(0,10),b=e.toISOString().slice(0,10),inR=k=>k>=a&&k<=b,sum=o=>Object.keys(o||{}).filter(inR).reduce((x,k)=>x+(+o[k]||0),0);
+function wkSum(off){const s=dAt(today());s.setDate(s.getDate()-off-6);const e=dAt(today());e.setDate(e.getDate()-off);const a=ds(s).slice(0,10),b=ds(e).slice(0,10),inR=k=>k>=a&&k<=b,sum=o=>Object.keys(o||{}).filter(inR).reduce((x,k)=>x+(+o[k]||0),0);
  return {d:Object.keys(S.ex).filter(k=>S.ex[k]&&inR(k)).length,p:sum(S.pomo),e:sum((S.exc||{}).d),l:S.logs.filter(l=>inR(l.d)).length}}
 function nextLesson(){for(const k of Object.keys(TUT)){const i=TUT[k].l.findIndex((_,j)=>!lsn(k).includes(j));if(i>=0)return [k,i]}return null}
-function weekMd(){const A=wkSum(0),B=wkSum(7),s=new Date(today());s.setDate(s.getDate()-6);const L=S.logs.filter(l=>l.d>=s.toISOString().slice(0,10));
+function weekMd(){const A=wkSum(0),B=wkSum(7),s=dAt(today());s.setDate(s.getDate()-6);const L=S.logs.filter(l=>l.d>=ds(s).slice(0,10));
  return '## Semana Dev Hub hasta '+today()+'\n\n- Días marcados: '+A.d+' (antes '+B.d+')\n- Pomodoros: '+A.p+' ('+A.p*25+' min)\n- Ejercicios: '+A.e+'\n- Entradas del diario: '+A.l+'\n- Racha actual: '+streak()+' · mejor: '+bestStreak()+'\n'+(L.length?'\n### Diario\n\n'+L.map(l=>'- '+l.d+': '+l.t.split('\n')[0]).join('\n')+'\n':'')}
 function weekHtml(){const A=wkSum(0),B=wkSum(7),ar=(x,y)=>x>y?`<span style="color:var(--ok)">↑ ${x-y}</span>`:x<y?`<span class="lbl">↓ ${y-x}</span>`:'<span class="lbl">=</span>',nl=nextLesson();
  const it=[['días marcados',A.d,B.d],['pomodoros',A.p,B.p],['ejercicios',A.e,B.e],['entradas del diario',A.l,B.l]];
  return `<div class="two"><div class="card"><b>Tu semana</b> <span class="lbl">· últimos 7 días frente a los 7 anteriores</span><div class="wkg">${it.map(x=>`<div><div class="big" style="font-size:26px">${x[1]}</div><div class="lbl">${x[0]} ${ar(x[1],x[2])}</div></div>`).join('')}</div><button class="bt g" style="margin-top:10px" data-mc="${esc(weekMd())}">Copiar resumen (Markdown)</button></div>
  <div class="card"><b>Siguiente lección</b>${nl?`<p style="margin:8px 0 2px;font-weight:600">${esc(TUT[nl[0]].n)} · ${esc(TUT[nl[0]].l[nl[1]][0])}</p><p class="lbl" style="margin:0 0 10px">${esc(TUT[nl[0]].l[nl[1]][2])}</p><button class="bt g" id="nlgo">Abrir lección</button>`:'<p class="lbl" style="margin:8px 0 0">Has visto todas las lecciones. Repasa con las tarjetas de Aprender.</p>'}</div></div>`}
 function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)}
-function qdQs(){const all=MODS.flatMap((m,mi)=>m[4].map(q=>[mi,q])),n=all.length,k=Math.abs(Math.floor(new Date(today()).getTime()/864e5)),u=[];[k,k*7+3,k*13+5].forEach(x=>{let j=x%n;while(u.includes(j))j=(j+1)%n;u.push(j)});return u.map(i=>all[i])}
+function qdQs(){const all=MODS.flatMap((m,mi)=>m[4].map(q=>[mi,q])),n=all.length,k=Math.abs(Math.floor(dAt(today()).getTime()/864e5)),u=[];[k,k*7+3,k*13+5].forEach(x=>{let j=x%n;while(u.includes(j))j=(j+1)%n;u.push(j)});return u.map(i=>all[i])}
 function qdState(){if(!S.qday||S.qday.d!=today())S.qday={d:today(),a:[null,null,null]};return S.qday}
 function qdHtml(){const Q=qdQs(),A=qdState().a,ok=Q.filter((x,i)=>A[i]===x[1][2]).length,nd=A.filter(a=>a!==null).length;
  return `<span class="lbl" style="margin-left:8px">3 preguntas de la ruta · ${nd}/3</span>`+qhHtml()+Q.map(([mi,q],i)=>`<div style="margin-top:14px"><span class="lbl">${i+1} · Módulo ${MODS[mi][0]} · ${esc(MODS[mi][1])}</span><p style="font-weight:600;margin:6px 0">${esc(q[0])}</p>${q[1].map((o,j)=>{const a=A[i],st=a===null?'':j==q[2]?';border-color:var(--ok);color:var(--ok)':j==a?';border-color:#ff453a;color:#ff453a':'';return `<button class="bt g" style="display:block;width:100%;text-align:left;margin:5px 0${st}" data-qd="${i}:${j}" ${a!==null?'disabled':''}>${esc(o)}</button>`}).join('')}${A[i]!==null?`<div class="lbl" style="margin-top:4px">${A[i]==q[2]?'✔ Correcto. ':'✕ No era esa. '}${esc(q[3])}</div>`:''}</div>`).join('')
   +(nd==3?`<div class="warn" style="margin-top:14px;padding:10px 14px;border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)"><b>Resultado de hoy: ${ok}/3.</b> <span class="lbl">${ok==3?'Perfecto. Mañana, tres nuevas.':ok==2?'Muy bien. Repasa la que fallaste.':'Repasa esos módulos en Aprender: así se fija.'}</span></div>`:'')}
 function qdWire(){document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.qd.split(':').map(Number),s=qdState();if(s.a[i]!==null)return;s.a[i]=j;if(s.a.every(a=>a!==null)){const Q=qdQs();S.qh=S.qh||{};S.qh[today()]=Q.filter((x,k)=>s.a[k]===x[1][2]).length}save();render()})}
-function qhHtml(){const H=S.qh||{},d=[...Array(7)].map((_,k)=>{const x=new Date(today());x.setDate(x.getDate()-6+k);return x.toISOString().slice(0,10)}),done=d.filter(k=>k in H);if(!done.length)return '';const ok=done.reduce((a,k)=>a+H[k],0);
+function qhHtml(){const H=S.qh||{},d=[...Array(7)].map((_,k)=>{const x=dAt(today());x.setDate(x.getDate()-6+k);return ds(x).slice(0,10)}),done=d.filter(k=>k in H);if(!done.length)return '';const ok=done.reduce((a,k)=>a+H[k],0);
  return `<div class="row" style="gap:4px;margin-top:10px;align-items:center" aria-label="Quizzes de los últimos 7 días">${d.map(k=>`<i title="${k}: ${k in H?H[k]+'/3':'sin hacer'}" style="width:18px;height:18px;border-radius:4px;flex:none;background:${k in H?(H[k]==3?'var(--ok)':H[k]==2?'color-mix(in srgb,var(--ok) 60%,transparent)':'color-mix(in srgb,var(--ok) 25%,transparent)'):'var(--ln)'}"></i>`).join('')}<span class="lbl" style="margin-left:6px">7 días: ${done.length} quiz${done.length==1?'':'zes'} · ${ok}/${done.length*3} aciertos</span></div>`}
 function hoyWire(){
  const g=()=>{S.goal=(S.goal&&S.goal.d==today())?S.goal:{d:today(),t:'',ok:false};return S.goal};
@@ -1021,11 +1034,12 @@ function hoyWire(){
  if($('wok'))$('wok').onclick=()=>{S.welcomed=1;save();render()};
  gt.onchange=()=>{g().t=gt.value.trim();save()};
  $('gk').onchange=()=>{g().t=gt.value.trim();g().ok=$('gk').checked;save();render();if(g().ok)toast('🎯 Objetivo de hoy cumplido')};
+ if($('ejok'))$('ejok').onclick=()=>{const e=EJS.find(x=>!(S.ejr||{})[x[0]]);if(!e)return;S.ejr=S.ejr||{};S.ejr[e[0]]=today();const E=S.exc=S.exc||{n:0,d:{}};E.n++;E.d[today()]=(E.d[today()]||0)+1;S.ex[today()]=1;save();render();toast('🎉 Ejercicio '+e[1]+' resuelto · suma como ejercicio hecho')};
  if($('exb'))$('exb').onclick=()=>{const E=S.exc=S.exc||{n:0,d:{}};E.n++;E.d[today()]=(E.d[today()]||0)+1;S.ex[today()]=1;save();render();toast('✓ Ejercicio hecho · llevas '+E.n)};
  if($('exu'))$('exu').onclick=()=>{const E=S.exc;if(!E||!E.d[today()])return;E.n=Math.max(0,E.n-1);E.d[today()]--;save();render()};
  if($('nlgo'))$('nlgo').onclick=()=>{const nl=nextLesson();if(nl)goTo('apr',()=>{am='lec';ta=nl[0]})};
  if($('pbr'))$('pbr').onclick=breakStart;
- if($('pnt'))$('pnt').onchange=()=>{const c=$('pnt');if(!c.checked){setPref('notif',0);return}Notification.requestPermission().then(r=>{setPref('notif',r=='granted'?1:0);render();toast(r=='granted'?'🔔 Te avisaré al terminar el Pomodoro':'El navegador no permite avisos')}).catch(()=>{c.checked=false})};
+ if($('pnt'))$('pnt').onchange=()=>{const c=$('pnt');if(!c.checked){setPref('notif',0);return}Notification.requestPermission().then(r=>{setPref('notif',r=='granted'?1:0);render();toast(r=='granted'?'🔔 Te avisaré al terminar el Pomodoro y a las 17:00 si no has marcado':'El navegador no permite avisos')}).catch(()=>{c.checked=false})};
  todoWire();
  document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>copyTxt(b,b.dataset.mc));
  $('pgo').onclick=pomToggle}
@@ -1039,7 +1053,7 @@ function dataHtml(){let kb=0;try{kb=Math.round(((localStorage[K]||'').length*2)/
  const it=[['días marcados',Object.keys(S.ex).filter(k=>S.ex[k]).length],['entradas del diario',S.logs.length],['errores aprendidos',(S.errs||[]).length],['herramientas',S.tools.length],['repos guardados en el Muro',Object.keys(S.items||{}).length],['reacciones',Object.values(S.react||{}).filter(Boolean).length],['lecciones vistas',Object.keys(TUT).reduce((a,k)=>a+lsn(k).length,0)],['tarjetas dominadas',((S.fc||{}).k||[]).length]];
  return `<div class="card" style="margin-top:14px"><b>Lo que tienes guardado</b><div class="wkg" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${it.map(x=>`<div><div class="big" style="font-size:24px">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('')}</div><p class="note">Ocupa unos ${kb} KB en este navegador (el límite suele rondar los 5 MB). La caché del Muro se renueva sola.</p></div>`}
 function prefHtml(){const P=S.pref||{},c=(k,v,t)=>`<button class="chip ${(P[k]||(k=='theme'?'auto':k=='dens'?'n':'s'))==v?'on':''}" data-pf="${k}:${v}">${t}</button>`;
- const dd=S.lastExport?Math.floor((new Date(today())-new Date(S.lastExport))/864e5):null;
+ const dd=S.lastExport?Math.floor((dAt(today())-new Date(S.lastExport))/864e5):null;
  return `<div class="card" style="margin-top:14px"><b>Apariencia</b><p class="note" style="margin:4px 0 8px">Tema</p><div class="chips" style="margin:0">${c('theme','auto','Automático')}${c('theme','light','Claro')}${c('theme','dark','Oscuro')}</div>
  <p class="note" style="margin:10px 0 8px">Tamaño de letra</p><div class="chips" style="margin:0">${c('fs','s','Normal')}${c('fs','m','Grande')}${c('fs','l','Muy grande')}</div>
  <p class="note" style="margin:10px 0 8px">Densidad</p><div class="chips" style="margin:0">${c('dens','n','Cómoda')}${c('dens','c','Compacta')}</div>
@@ -1092,6 +1106,6 @@ document.querySelectorAll('.tab[data-v]').forEach(t=>t.onclick=()=>{cur=t.datase
 (()=>{const b=document.createElement('button');b.className='totop';b.setAttribute('aria-label','Volver arriba');b.textContent='↑';b.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(b);addEventListener('scroll',()=>b.classList.toggle('on',scrollY>700),{passive:true})})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('inst');if(b)b.classList.remove('hide')});
-load();const CLSEEN=S.clSeen||([...new Set(CHANGELOG.map(c=>c[0]))][1]||'');if(CHANGELOG[0]&&S.clSeen!==CHANGELOG[0][0]){S.clSeen=CHANGELOG[0][0];save()}(()=>{const R=S.react||{};Object.keys(R).forEach(n=>{if(R[n]=='like'||R[n]=='idea'){const i=(S.items||{})[n]||{};S.cola=S.cola||[];if(!S.cola.some(c=>c.id=='muro:'+n))S.cola.push({id:'muro:'+n,tipo:R[n]=='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro',estado:'nueva',fecha:new Date().toISOString().slice(0,10)})}});save()})();sendCola();render();
+setInterval(()=>{if(S)n17()},6e5);load();const CLSEEN=S.clSeen||([...new Set(CHANGELOG.map(c=>c[0]))][1]||'');if(CHANGELOG[0]&&S.clSeen!==CHANGELOG[0][0]){S.clSeen=CHANGELOG[0][0];save()}(()=>{const R=S.react||{};Object.keys(R).forEach(n=>{if(R[n]=='like'||R[n]=='idea'){const i=(S.items||{})[n]||{};S.cola=S.cola||[];if(!S.cola.some(c=>c.id=='muro:'+n))S.cola.push({id:'muro:'+n,tipo:R[n]=='idea'?'idea':'me gusta',titulo:n,texto:i.d||'',url:i.u||'',origen:'Muro',estado:'nueva',fecha:today()})}});save()})();sendCola();render();
 </script>
 </html>

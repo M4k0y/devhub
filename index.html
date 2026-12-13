@@ -270,7 +270,7 @@ function hoy(){
  const done=WEEKS.filter((_,i)=>S.w[i]).length, pub=S.tools.filter(t=>t.s==2).length,
  tot=S.inc.reduce((a,b)=>a+Number(b.a||0),0);
  let heat='';for(let i=83;i>=0;i--){const d=dAt(today());d.setDate(d.getDate()-i);heat+=`<i class="${S.ex[ds(d).slice(0,10)]?'on':''}" title="${ds(d).slice(0,10)}"></i>`}
- $('hoy').innerHTML=`<h1>${greet()}, Álvaro</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p><button class="bt g fcs" id="fcs" aria-pressed="${!!(S.pref||{}).focus}">${(S.pref||{}).focus?'◉ Modo enfoque · ver todo':'○ Modo enfoque'}</button>
+ $('hoy').innerHTML=`<h1>${greet()}</h1><p class="sub">Día ${Math.max(day(),1)} · ${monthDays()} días estudiados este mes${(S.proj&&S.proj.name)?' · construyendo '+esc(S.proj.name):''}. Un día cuenta solo si has estudiado o construido algo.</p><button class="bt g fcs" id="fcs" aria-pressed="${!!(S.pref||{}).focus}">${(S.pref||{}).focus?'◉ Modo enfoque · ver todo':'○ Modo enfoque'}</button>
  <div class="grid">
  <div class="card"><div class="big">${streak()}</div><div class="lbl">días seguidos · mejor ${bestStreak()}</div></div>
  <div class="card"><div class="big">${done}/${WEEKS.length}</div><div class="lbl">bloques de la ruta</div></div>
@@ -545,7 +545,7 @@ function cer(){
  <div class="card" style="margin-top:14px"><b>Abrir en Obsidian</b><div class="row" style="margin-top:8px">${v.notes.map(n=>`<a class="bt g" href="${obs(v.vaultPath+'/'+n[1])}">${esc(n[0])}</a>`).join('')}</div><p class="note">Si Obsidian no se abre, comprueba que esa carpeta está añadida como vault.</p></div>`:`<div class="card"><b>Aún sin datos</b><p class="lbl">Ejecuta build.py o espera a la tarea de las 6:30.</p></div>`);}
 function aiPrompt(q){
  const i=WEEKS.findIndex((_,i)=>!S.w[i]);
- return 'Soy Álvaro, estoy aprendiendo a programar para crear herramientas de GitHub. Día '+Math.max(day(),1)+' de mi ruta de 12 semanas; racha: '+streak()+' días; siguiente bloque: '+(i<0?'ruta completa':WEEKS[i][0]+' '+WEEKS[i][1])+'. Responde en español de España, directo y con pasos pequeños. '+q}
+ return 'Estoy aprendiendo a programar para crear herramientas de GitHub. Día '+Math.max(day(),1)+' de mi ruta de 12 semanas; racha: '+streak()+' días; siguiente bloque: '+(i<0?'ruta completa':WEEKS[i][0]+' '+WEEKS[i][1])+'. Responde en español de España, directo y con pasos pequeños. '+q}
 let ai=(()=>{try{return localStorage['devhub.ai']||'claude'}catch(e){return 'claude'}})();
 function asi(){
  const Q=[['Ejercicio de hoy','Ponme un ejercicio de 20 minutos para mi siguiente bloque, con enunciado y comprobación, sin darme la solución todavía.'],['Explícame un error','Voy a pegarte un error de mi código; explícame la causa y cómo arreglarlo paso a paso.'],['Revisar mi código','Voy a pegarte mi código; revísalo y dime 3 mejoras concretas.'],['Idea de herramienta','Propón 3 ideas de herramientas pequeñas para GitHub que pueda construir en una semana con mi nivel.']];
@@ -564,7 +564,7 @@ function asi(){
 
 const TUT={
  js:{n:'JavaScript',i:'El lenguaje de la web y de Node.js. Empieza por aquí.',
-  l:[['Variables y tipos',"const nombre = 'Álvaro';\nlet edad = 18;\nconsole.log(nombre, edad, typeof edad);",'const no se reasigna; let sí. typeof dice el tipo.'],
+  l:[['Variables y tipos',"const nombre = 'Ana';\nlet edad = 18;\nconsole.log(nombre, edad, typeof edad);",'const no se reasigna; let sí. typeof dice el tipo.'],
      ['Funciones',"function precio(base, iva = 0.21) {\n  return base * (1 + iva);\n}\nconst doble = (x) => x * 2;\nconsole.log(precio(100), doble(4));",'Declaración clásica y función flecha.'],
      ['Arrays: map y filter',"const n = [1, 2, 3, 4, 5];\nconst pares = n.filter((x) => x % 2 === 0);\nconst cuadrados = n.map((x) => x * x);\nconsole.log(pares, cuadrados);",'Transformar listas sin bucles a mano.'],
      ['Objetos',"const repo = { nombre: 'gh-resumen', estrellas: 3 };\nconst { nombre } = repo;\nconsole.log(nombre, Object.keys(repo));",'Desestructuración y claves.'],
@@ -596,7 +596,7 @@ const TUT={
   v:['R8_veQiYBjI']}};
 Object.assign(TUT,{
  py:{n:'Python',i:'Muy usado para scripts, automatizar tareas y audio. Sintaxis limpia.',
-  l:[['Variables y f-strings',"nombre = 'Álvaro'\nedad = 18\nprint(f'Hola {nombre}, tienes {edad} años')","Las f-strings meten variables dentro del texto."],
+  l:[['Variables y f-strings',"nombre = 'Ana'\nedad = 18\nprint(f'Hola {nombre}, tienes {edad} años')","Las f-strings meten variables dentro del texto."],
      ['Listas y comprensiones',"n = [1, 2, 3, 4, 5]\npares = [x for x in n if x % 2 == 0]\ncuadrados = [x * x for x in n]\nprint(pares, cuadrados)","Equivale a filter y map de JavaScript."],
      ['Funciones',"def precio(base, iva=0.21):\n    return base * (1 + iva)\n\nprint(precio(100))","def define la función; la sangría marca el bloque."],
      ['Leer un JSON',"import json\nwith open('datos.json', encoding='utf-8') as f:\n    datos = json.load(f)\nprint(len(datos))","with cierra el archivo solo al terminar."],
@@ -608,7 +608,7 @@ Object.assign(TUT,{
      ['JOIN',"SELECT r.nombre, a.login\nFROM repos r\nJOIN autores a ON a.id = r.autor_id;","Une dos tablas por una columna común."],
      ['Insertar y actualizar',"INSERT INTO repos (nombre, estrellas) VALUES ('gh-resumen', 3);\nUPDATE repos SET estrellas = 4 WHERE nombre = 'gh-resumen';","Si olvidas el WHERE en UPDATE, cambias todas las filas."]],v:['HXV3zeQKqGY','7S_tz1z_5bA']},
  ts:{n:'TypeScript',i:'JavaScript con tipos: el editor te avisa de errores antes de ejecutar.',
-  l:[['Tipos básicos',"let nombre: string = 'Álvaro';\nlet edad: number = 18;\nlet activo: boolean = true;","El tipo se escribe tras los dos puntos."],
+  l:[['Tipos básicos',"let nombre: string = 'Ana';\nlet edad: number = 18;\nlet activo: boolean = true;","El tipo se escribe tras los dos puntos."],
      ['Interfaces',"interface Repo {\n  nombre: string;\n  estrellas: number;\n  licencia?: string;\n}\nconst r: Repo = { nombre: 'gh-resumen', estrellas: 3 };","El ? marca un campo opcional."],
      ['Unión de tipos',"type Estado = 'idea' | 'construyendo' | 'publicada';\nlet e: Estado = 'idea';","Solo acepta esos valores exactos."],
      ['Funciones tipadas',"function precio(base: number, iva = 0.21): number {\n  return base * (1 + iva);\n}","Tipos en parámetros y en lo que devuelve."],

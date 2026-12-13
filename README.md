@@ -4,4 +4,4 @@ Mi panel personal para aprender a programar y crear herramientas para GitHub: ru
 
 Demo: https://m4k0y.github.io/devhub/
 
-Hecho por Álvaro Guevara con ayuda de Claude.
+Hecho por M4k0y con ayuda de Claude.
